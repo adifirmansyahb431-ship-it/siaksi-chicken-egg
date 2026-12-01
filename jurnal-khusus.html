@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal Khusus - SIAKSI Telor</title>
+<style>
+body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:1000px;margin:auto}
+h2{text-align:center;color:#BF360C}
+.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
+.nav a.active{background:#FF9800;color:white}
+.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1); margin-bottom:15px;}
+h3{border-bottom:2px solid #FF9800; padding-bottom:5px; margin-top:0;}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{border:1px solid #ddd;padding:7px;text-align:left}
+th{background:#FFE0B2}
+.total-row{background:#FFF3E0; font-weight:bold;}
+.small{font-size:12px;color:#666; background:#FFF3E0; padding:8px; border-radius:5px; border-left:4px solid #FF9800; margin-bottom:10px;}
+</style>
+</head>
+<body>
+<h2>📒 Jurnal Khusus Manufaktur</h2>
+
+<div class="nav">
+    <a href="index.html" class="nav-link">Input</a>
+    <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
+    <a href="jurnal-khusus.html" class="nav-link active">Jurnal Khusus</a>
+    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+    <a href="laporan.html" class="nav-link">Laporan</a>
+</div>
+
+<div class="small">
+    <b>Panduan:</b> Jurnal khusus digunakan untuk mencatat transaksi yang sering terjadi dan sejenis. Pastikan saat input transaksi di halaman "Input", Anda memilih "Jenis Jurnal" yang sesuai (misal: JK-Pembelian untuk beli pakan secara kredit).
+</div>
+
+<!-- JURNAL PEMBELIAN -->
+<div class="card">
+    <h3>1. Jurnal Khusus Pembelian (Pembelian Kredit)</h3>
+    <div id="tabelPembelian"></div>
+</div>
+
+<!-- JURNAL PENJUALAN -->
+<div class="card">
+    <h3>2. Jurnal Khusus Penjualan (Penjualan Kredit)</h3>
+    <div id="tabelPenjualan"></div>
+</div>
+
+<!-- JURNAL PENERIMAAN KAS -->
+<div class="card">
+    <h3>3. Jurnal Khusus Penerimaan Kas</h3>
+    <div id="tabelPenerimaan"></div>
+</div>
+
+<!-- JURNAL PENGELUARAN KAS -->
+<div class="card">
+    <h3>4. Jurnal Khusus Pengeluaran Kas</h3>
+    <div id="tabelPengeluaran"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+    // Fungsi untuk merender jurnal khusus berdasarkan jenis
+    function renderJurnalKhusus(jenis, targetId, kolomDebit, kolomKredit) {
+        let data = trans.filter(t => t.jenis === jenis);
+        let html = `<table><tr><th>Tanggal</th><th>Keterangan</th><th>${kolomDebit}</th><th>${kolomKredit}</th><th>Jumlah (Rp)</th></tr>`;
+        let total = 0;
+        
+        data.forEach(t => {
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>${t.ket}</td>
+                <td>${namaAkun(t.dr)}</td>
+                <td>${namaAkun(t.kr)}</td>
+                <td>${rp(t.jml)}</td>
+            </tr>`;
+            total += t.jml;
+        });
+
+        html += `<tr class="total-row"><td colspan="4">Total ${jenis}</td><td>${rp(total)}</td></tr></table>`;
+        
+        if(data.length === 0) {
+            html = `<p>Belum ada transaksi ${jenis}.</p>`;
+        }
+        
+        document.getElementById(targetId).innerHTML = html;
+    }
+
+    // Render keempat jurnal saat halaman dibuka
+    renderJurnalKhusus('JK-Pembelian', 'tabelPembelian', 'Akun Debit (Persediaan/Aset)', 'Akun Kredit (Utang)');
+    renderJurnalKhusus('JK-Penjualan', 'tabelPenjualan', 'Akun Debit (Piutang)', 'Akun Kredit (Penjualan)');
+    renderJurnalKhusus('JK-Penerimaan Kas', 'tabelPenerimaan', 'Akun Debit (Kas)', 'Akun Kredit (Sumber Kas)');
+    renderJurnalKhusus('JK-Pengeluaran Kas', 'tabelPengeluaran', 'Akun Debit (Pengeluaran)', 'Akun Kredit (Kas)');
+</script>
+</body>
+</html>
