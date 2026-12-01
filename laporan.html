@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laporan Keuangan Manufaktur - SIAKSI Telor</title>
+<style>
+body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:900px;margin:auto}
+h2{text-align:center;color:#BF360C}
+.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
+.nav a.active{background:#FF9800;color:white}
+.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1); margin-bottom:15px;}
+h3{border-bottom:2px solid #FF9800; padding-bottom:5px; margin-top:0;}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{border:1px solid #ddd;padding:7px;text-align:left}
+th{background:#FFE0B2}
+.btn{width:100%;padding:11px;background:#EF6C00;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:20px}
+.small{font-size:12px;color:#666}
+</style>
+</head>
+<body>
+<h2>📊 Laporan Keuangan Manufaktur</h2>
+
+<div class="nav">
+    <a href="index.html" class="nav-link">Input</a>
+    <a href="jurnal.html" class="nav-link">Jurnal</a>
+    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+    <a href="laporan.html" class="nav-link">Laporan</a>
+</div>
+
+<div class="card">
+    <h3>1. Neraca Saldo</h3>
+    <div id="neracaSaldo"></div>
+</div>
+
+<div class="card">
+    <h3>2. Worksheet (Kertas Kerja)</h3>
+    <div id="worksheet"></div>
+</div>
+
+<div class="card">
+    <h3>3. Laporan Harga Pokok Produksi (HPP)</h3>
+    <div id="hpp"></div>
+</div>
+
+<div class="card">
+    <h3>4. Laporan Laba / Rugi (Manufaktur)</h3>
+    <div id="labaRugi"></div>
+</div>
+
+<div class="card">
+    <h3>5. Laporan Perubahan Modal</h3>
+    <div id="perubahanModal"></div>
+</div>
+
+<div class="card">
+    <h3>6. Neraca (Posisi Keuangan)</h3>
+    <div id="neraca"></div>
+</div>
+
+<button class="btn" onclick="window.print()">🖨️ PRINT / SIMPAN PDF LAPORAN</button>
+
+<script src="app.js"></script>
+<script>
+    function renderLaporan() {
+        let s = hitungSaldo();
+        
+        // 1. Neraca Saldo
+        let htmlNS = '<table><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr>'; 
+        let totD = 0, totK = 0;
+        COA.forEach(c => {
+            let net = s[c[0]].debit - s[c[0]].kredit; 
+            if(net > 0) { htmlNS += `<tr><td>${c[0]} - ${c[1]}</td><td>${rp(net)}</td><td>-</td></tr>`; totD += net; } 
+            else if(net < 0) { htmlNS += `<tr><td>${c[0]} - ${c[1]}</td><td>-</td><td>${rp(-net)}</td></tr>`; totK += -net; }
+        });
+        htmlNS += `<tr><th>Total</th><th>${rp(totD)}</th><th>${rp(totK)}</th></tr></table>${totD == totK ? '✅ BALANCE' : '⚠️ TIDAK BALANCE'}`;
+        document.getElementById('neracaSaldo').innerHTML = htmlNS;
+
+        // 2. Worksheet
+        let ws = '<table><tr><th>Akun</th><th>NS D</th><th>NS K</th><th>LR D</th><th>LR K</th><th>Neraca D</th><th>Neraca K</th></tr>';
+        COA.forEach(c => {
+            let net = s[c[0]].debit - s[c[0]].kredit; 
+            // Kelompokkan Akun Laba Rugi (Pendapatan & Biaya)
+            let isLR = ['401','402','501','502','503','504','505','506','507'].includes(c[0]); 
+            let d='', k='', lrd='', lrk='', nd='', nk='';
+            if(net > 0) { d = rp(net); if(isLR) lrd = rp(net); else nd = rp(net); } 
+            if(net < 0) { k = rp(-net); if(isLR) lrk = rp(-net); else nk = rp(-net); }
+            if(net != 0) ws += `<tr><td>${c[1]}</td><td>${d}</td><td>${k}</td><td>${lrd}</td><td>${lrk}</td><td>${nd}</td><td>${nk}</td></tr>`;
+        });
+        ws += '</table>'; 
+        document.getElementById('worksheet').innerHTML = ws;
+
+        // 3. Laporan Harga Pokok Produksi (HPP)
+        // Menghitung total biaya produksi yang masuk ke BDP
+        let biayaProduksi = ['501','502','503','504','505','506'].reduce((a,k) => a + Math.max(0,(s[k].debit - s[k].kredit)), 0);
+        let bdpAwal = Math.max(0, (s['104'].debit - s['104'].kredit)); // Saldo BDP akhir (sisa)
+        // Asumsi sederhana: Total biaya produksi = HPP Telur yang dihasilkan
+        // Jika Anda mencatat pemindahan ke Persediaan Telur (105), maka HPP adalah saldo 105 yang terjual.
+        // Untuk penyederhanaan, kita tampilkan Total Biaya Produksi.
+        
+        document.getElementById('hpp').innerHTML = `<table>
+            <tr><th>Keterangan</th><th>Jumlah</th></tr>
+            <tr><td>Biaya Pakan</td><td>${rp(Math.max(0,(s['501'].debit - s['501'].kredit)))}</td></tr>
+            <tr><td>Biaya Gaji & Upah</td><td>${rp(Math.max(0,(s['502'].debit - s['502'].kredit)))}</td></tr>
+            <tr><td>Biaya Obat & Vitamin</td><td>${rp(Math.max(0,(s['503'].debit - s['503'].kredit)))}</td></tr>
+            <tr><td>Biaya Listrik & Air</td><td>${rp(Math.max(0,(s['504'].debit - s['504'].kredit)))}</td></tr>
+            <tr><td>Biaya Penyusutan Ayam</td><td>${rp(Math.max(0,(s['505'].debit - s['505'].kredit)))}</td></tr>
+            <tr><td>Biaya Penyusutan Kandang</td><td>${rp(Math.max(0,(s['506'].debit - s['506'].kredit)))}</td></tr>
+            <tr><th>Total Biaya Produksi (HPP)</th><th>${rp(biayaProduksi)}</th></tr>
+        </table>`;
+
+        // 4. Laba Rugi Manufaktur
+        let penjualan = Math.max(0, -(s['401'].debit - s['401'].kredit)) + Math.max(0, -(s['402'].debit - s['402'].kredit));
+        let hpp = biayaProduksi; // Menggunakan total biaya produksi sebagai HPP
+        let labaKotor = penjualan - hpp;
+        
+        let biayaOps = Math.max(0,(s['507'].debit - s['507'].kredit)); // Biaya operasional di luar produksi
+        let labaBersih = labaKotor - biayaOps;
+
+        document.getElementById('labaRugi').innerHTML = `<table>
+            <tr><th>Keterangan</th><th>Jumlah</th></tr>
+            <tr><td>Penjualan Telur</td><td>${rp(Math.max(0, -(s['401'].debit - s['401'].kredit)))}</td></tr>
+            <tr><td>Penjualan Ayam Afkir</td><td>${rp(Math.max(0, -(s['402'].debit - s['402'].kredit)))}</td></tr>
+            <tr><th>Total Penjualan</th><th>${rp(penjualan)}</th></tr>
+            <tr><td>Harga Pokok Produksi (HPP)</td><td>(${rp(hpp)})</td></tr>
+            <tr><th>Laba Kotor</th><th>${rp(labaKotor)}</th></tr>
+            <tr><td>Biaya Operasional (Lainnya)</td><td>(${rp(biayaOps)})</td></tr>
+            <tr><th>Laba / (Rugi) Bersih</th><th>${rp(labaBersih)}</th></tr>
+        </table>`;
+
+        // 5. Perubahan Modal
+        let modalAwal = Math.max(0, -(s['301'].debit - s['301'].kredit));
+        let prive = Math.max(0, (s['302'].debit - s['302'].kredit));
+        let modalAkhir = modalAwal + labaBersih - prive;
+        document.getElementById('perubahanModal').innerHTML = `<table>
+            <tr><th>Keterangan</th><th>Jumlah</th></tr>
+            <tr><td>Modal Awal</td><td>${rp(modalAwal)}</td></tr>
+            <tr><td>+ Laba Bersih</td><td>${rp(labaBersih)}</td></tr>
+            <tr><td>- Prive</td><td>(${rp(prive)})</td></tr>
+            <tr><th>Modal Akhir</th><th>${rp(modalAkhir)}</th></tr>
+        </table>`;
+
+        // 6. Neraca
+        // Aset Lancar (Kas, Pakan, Obat, BDP, Telur)
+        let asetLancar = ['101','102','103','104','105'].reduce((a,k) => a + Math.max(0,(s[k].debit - s[k].kredit)), 0);
+        // Aset Tetap (Ayam, Kandang dikurangi Akumulasi)
+        let ayamNet = Math.max(0,(s['111'].debit - s['111'].kredit)) - Math.max(0,(s['112'].debit - s['112'].kredit));
+        let kandangNet = Math.max(0,(s['113'].debit - s['113'].kredit)) - Math.max(0,(s['114'].debit - s['114'].kredit));
+        let totalAsetTetap = ayamNet + kandangNet;
+        let totalAset = asetLancar + totalAsetTetap;
+        
+        let utang = Math.max(0, -(s['201'].debit - s['201'].kredit));
+        let totalKewajibanModal = utang + modalAkhir;
+        
+        document.getElementById('neraca').innerHTML = `<table>
+            <tr><th>ASET</th><th>Jumlah</th><th>KEWAJIBAN & MODAL</th><th>Jumlah</th></tr>
+            <tr><td>Aset Lancar</td><td>${rp(asetLancar)}</td><td>Utang Usaha</td><td>${rp(utang)}</td></tr>
+            <tr><td>Aset Tetap (Net)</td><td>${rp(totalAsetTetap)}</td><td>Modal Akhir</td><td>${rp(modalAkhir)}</td></tr>
+            <tr><th>Total Aset</th><th>${rp(totalAset)}</th><th>Total Kewajiban & Modal</th><th>${rp(totalKewajibanModal)}</th></tr>
+        </table>`;
+    }
+
+    renderLaporan();
+</script>
+</body>
+</html>
