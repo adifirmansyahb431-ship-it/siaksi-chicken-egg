@@ -2,198 +2,148 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIAKSI Telor - Siklus Akuntansi Manufaktur</title>
+<title>Input Transaksi - SIAKSI Telor</title>
 <style>
 body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:900px;margin:auto}
 h2{text-align:center;color:#BF360C}
-.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
-.tabs button{flex:1;padding:10px;background:#FFE0B2;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-.tabs button.active{background:#FF9800;color:white}
+.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
+.nav a.active{background:#FF9800;color:white}
 .card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:12px}
 input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
 .btn{width:100%;padding:11px;background:#EF6C00;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-th,td{border:1px solid #ddd;padding:7px;text-align:left}
-th{background:#FFE0B2}
-.debit{color:#2E7D32}.kredit{color:#C62828}
-.hidden{display:none}
-.small{font-size:12px;color:#666}
+.btn-danger{background:#C62828;margin-top:8px}
+.small{font-size:12px;color:#666; background:#FFF3E0; padding:8px; border-radius:5px; border-left:4px solid #FF9800; margin-bottom:10px;}
+.list-item{border-bottom:1px dashed #ccc; padding:8px 0; font-size:13px;}
+.list-item:last-child{border-bottom:none;}
 </style>
 </head>
 <body>
-<h2>🥚 SIAKSI TELOR<br><small style="font-size:13px;color:#555">Sistem Akuntansi Manufaktur - Peternakan Ayam Petelur<br>Input 1x -> Jurnal, Buku Besar, Worksheet, Laporan Lengkap</small></h2>
+<h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
 
-<div class="tabs">
-<button onclick="showTab('input')" id="t-input" class="active">+ Input Transaksi</button>
-<button onclick="showTab('jurnal')" id="t-jurnal">Jurnal Umum</button>
-<button onclick="showTab('besar')" id="t-besar">Buku Besar</button>
-<button onclick="showTab('penyesuaian')" id="t-penyesuaian">Jurnal Penyesuaian</button>
-<button onclick="showTab('laporan')" id="t-laporan">Laporan Lengkap</button>
+<!-- Menu Navigasi -->
+<div class="nav">
+    <a href="index.html" class="nav-link active">Input</a>
+    <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
+    <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a> <!-- Link Baru -->
+    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+    <a href="laporan.html" class="nav-link">Laporan</a>
 </div>
 
-<!-- INPUT -->
-<div id="tab-input" class="card">
-<h3>Input Transaksi Harian</h3>
-<p class="small">Contoh: Beli Pakan 12jt tunai -> Debit: Persediaan Pakan, Kredit: Kas. Jual Telur 2jt tunai -> Debit: Kas, Kredit: Penjualan Telur.</p>
-<label>Tanggal</label><input type="date" id="tgl">
-<label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
-<label>Akun DEBIT</label><select id="debit"></select>
-<label>Akun KREDIT</label><select id="kredit"></select>
-<label>Jumlah (Rp)</label><input type="number" id="jml" placeholder="12000000">
-<label>Jenis Jurnal (Otomatis)</label>
-<select id="jenis"><option value="JU">Jurnal Umum</option><option value="JK-Pembelian">Jurnal Khusus Pembelian</option><option value="JK-Penjualan">Jurnal Khusus Penjualan</option><option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option><option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option></select>
-<button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
-<button class="btn" style="background:#C62828;margin-top:8px" onclick="hapusSemua()">Hapus Semua Data (Reset)</button>
-<p class="small">Data tersimpan otomatis di HP, walau browser ditutup tidak hilang.</p>
-<div id="listTransaksi"></div>
+<div class="card">
+    <h3>Input Transaksi Harian</h3>
+    <div class="small">
+        <b>Panduan Alur Manufaktur:</b><br>
+        1. Beli Pakan/Obat: Debit Persediaan, Kredit Kas.<br>
+        2. Pakai Pakan/Obat: Debit BDP, Kredit Persediaan.<br>
+        3. Bayar Gaji/Penyusutan: Debit BDP, Kredit Kas/Akum. Penyusutan.<br>
+        4. Panen Telur: Debit Persediaan Telur (Barang Jadi), Kredit BDP.<br>
+        5. Jual Telur: Debit Kas, Kredit Penjualan.
+    </div>
+    
+    <label>Tanggal</label><input type="date" id="tgl">
+    <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
+    <label>Akun DEBIT</label><select id="debit"></select>
+    <label>Akun KREDIT</label><select id="kredit"></select>
+    <label>Jumlah (Rp)</label><input type="number" id="jml" placeholder="12000000">
+    <label>Jenis Jurnal</label>
+    <select id="jenis">
+        <option value="JU">Jurnal Umum</option>
+        <option value="JK-Pembelian">Jurnal Khusus Pembelian</option>
+        <option value="JK-Penjualan">Jurnal Khusus Penjualan</option>
+        <option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option>
+        <option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option>
+    </select>
+    
+    <button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
+    <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data</button>
+    
+    <div id="listTransaksi" style="margin-top:15px;"></div>
 </div>
 
-<!-- JURNAL -->
-<div id="tab-jurnal" class="card hidden">
-<h3>Jurnal Umum & Jurnal Khusus</h3>
-<label>Filter:</label><select id="filterJurnal" onchange="render()"><option value="SEMUA">Semua Jurnal</option><option value="JU">Jurnal Umum</option><option value="JK-Pembelian">Jurnal Khusus Pembelian</option><option value="JK-Penjualan">Jurnal Khusus Penjualan</option><option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option><option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option></select>
-<div id="tabelJurnal"></div>
-</div>
-
-<!-- BUKU BESAR -->
-<div id="tab-besar" class="card hidden">
-<h3>Buku Besar</h3>
-<label>Pilih Akun:</label><select id="pilihAkun" onchange="renderBesar()"></select>
-<div id="tabelBesar"></div>
-</div>
-
-<!-- PENYESUAIAN -->
-<div id="tab-penyesuaian" class="card hidden">
-<h3>Jurnal Penyesuaian (Akhir Bulan)</h3>
-<p class="small">Ini untuk penyusutan kandang & ayam, pakan yang terpakai, dll. Contoh: Beban Penyusutan Kandang Rp 500.000 -> Debit Biaya Penyusutan, Kredit Akumulasi Penyusutan.</p>
-<label>Keterangan Penyesuaian</label><input type="text" id="ketSes" placeholder="Penyusutan Kandang Bulan Ini">
-<label>Akun DEBIT</label><select id="debitSes"></select>
-<label>Akun KREDIT</label><select id="kreditSes"></select>
-<label>Jumlah (Rp)</label><input type="number" id="jmlSes" placeholder="500000">
-<button class="btn" onclick="tambahSes()">+ TAMBAH PENYESUAIAN</button>
-<div id="tabelSes"></div>
-</div>
-
-<!-- LAPORAN -->
-<div id="tab-laporan" class="card hidden">
-<h3>1. Neraca Saldo Setelah Penyesuaian</h3><div id="neracaSaldo"></div>
-<h3>2. Worksheet / Kertas Kerja</h3><div id="worksheet"></div>
-<h3>3. Laporan Laba / Rugi (Manufaktur)</h3><div id="labaRugi"></div>
-<h3>4. Laporan Perubahan Modal</h3><div id="perubahanModal"></div>
-<h3>5. Neraca (Posisi Keuangan)</h3><div id="neraca"></div>
-<h3>6. Laporan Cash Flow (Arus Kas)</h3><div id="cashflow"></div>
-<button class="btn" onclick="window.print()">🖨️ PRINT / SIMPAN PDF LAPORAN</button>
-</div>
-
+<!-- Panggil app.js untuk data COA dan fungsi dasar -->
+<script src="app.js"></script>
 <script>
-const COA = [
-["101","Kas"],["102","Persediaan Pakan"],["103","Persediaan Telur"],["104","Ayam Produktif"],["105","Kandang & Peralatan"],["106","Akumulasi Penyusutan Kandang"],
-["201","Utang Usaha"],["301","Modal Pemilik"],["302","Prive"],
-["401","Penjualan Telur"],["501","Biaya Pakan (HPP)"],["502","Biaya Gaji Kandang"],["503","Biaya Listrik & Air"],["504","Biaya Penyusutan Kandang"],["505","Biaya Penyusutan Ayam"],["506","Biaya Obat & Vitamin"]
-];
-let trans = JSON.parse(localStorage.getItem('telor_trans')||'[]');
-let ses = JSON.parse(localStorage.getItem('telor_ses')||'[]');
-function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
-function isiSelect(id){let s=document.getElementById(id); s.innerHTML=COA.map(c=>`<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('')}
-isiSelect('debit');isiSelect('kredit');isiSelect('debitSes');isiSelect('kreditSes');
-let pa=document.getElementById('pilihAkun'); pa.innerHTML=COA.map(c=>`<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
-document.getElementById('tgl').valueAsDate=new Date();
+    // Inisialisasi dropdown dan tanggal
+    isiSelect('debit'); 
+    isiSelect('kredit');
+    document.getElementById('tgl').valueAsDate = new Date();
 
-function showTab(t){['input','jurnal','besar','penyesuaian','laporan'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');document.getElementById('t-'+x).classList.remove('active')});document.getElementById('tab-'+t).classList.remove('hidden');document.getElementById('t-'+t).classList.add('active');render()}
-function tambah(){
-  let d={tgl:document.getElementById('tgl').value,ket:document.getElementById('ket').value,dr:document.getElementById('debit').value,kr:document.getElementById('kredit').value,jml:Number(document.getElementById('jml').value),jenis:document.getElementById('jenis').value};
-  if(!d.ket||!d.jml||d.dr==d.kr){alert('Lengkapi transaksi! Debit & Kredit tidak boleh sama.');return}
-  trans.push(d);localStorage.setItem('telor_trans',JSON.stringify(trans));document.getElementById('ket').value='';document.getElementById('jml').value='';render();alert('Transaksi tersimpan!');
-}
-function tambahSes(){
-  let d={ket:document.getElementById('ketSes').value,dr:document.getElementById('debitSes').value,kr:document.getElementById('kreditSes').value,jml:Number(document.getElementById('jmlSes').value)};
-  if(!d.ket||!d.jml){alert('Lengkapi penyesuaian!');return}
-  ses.push(d);localStorage.setItem('telor_ses',JSON.stringify(ses));render();alert('Penyesuaian tersimpan!');
-}
-function hapusSemua(){if(confirm('Hapus semua data?')){trans=[];ses=[];localStorage.clear();render()}}
-function namaAkun(kode){let f=COA.find(c=>c[0]==kode);return f?f[1]:kode}
-function hitungSaldo(){
-  let saldo={}; COA.forEach(c=>saldo[c[0]]={debit:0,kredit:0});
-  [...trans,...ses].forEach(t=>{saldo[t.dr].debit+=t.jml; saldo[t.kr].kredit+=t.jml});
-  return saldo;
-}
-function render(){
-  // List transaksi
-  let lt=document.getElementById('listTransaksi'); lt.innerHTML='<h4>Daftar Transaksi:</h4>'+(trans.length?trans.map((t,i)=>`<p>${t.tgl} - ${t.ket} - ${namaAkun(t.dr)} / ${namaAkun(t.kr)} - ${rp(t.jml)} [${t.jenis}] <a href="#" onclick="hapusTrans(${i});return false">hapus</a></p>`).join(''):'<p>Belum ada transaksi.</p>');
-  // Jurnal
-  let f=document.getElementById('filterJurnal').value; let data=trans.filter(t=>f=='SEMUA'||t.jenis==f);
-  let hj='<table><tr><th>Tanggal</th><th>Keterangan / Akun</th><th>Debit</th><th>Kredit</th><th>Jenis</th></tr>';
-  data.forEach(t=>{hj+=`<tr><td>${t.tgl}</td><td>${t.ket}<br><b>${namaAkun(t.dr)}</b><br>&nbsp;&nbsp;&nbsp;${namaAkun(t.kr)}</td><td>${rp(t.jml)}</td><td></td><td>${t.jenis}</td></tr><tr><td></td><td></td><td></td><td>${rp(t.jml)}</td><td></td></tr>`});
-  hj+='</table>'; document.getElementById('tabelJurnal').innerHTML=hj;
-  // Penyesuaian
-  document.getElementById('tabelSes').innerHTML='<table><tr><th>Keterangan</th><th>Debit</th><th>Kredit</th></tr>'+ses.map(s=>`<tr><td>${s.ket}<br>${namaAkun(s.dr)} / ${namaAkun(s.kr)}</td><td>${rp(s.jml)}</td><td>${rp(s.jml)}</td></tr>`).join('')+'</table>';
-  renderBesar(); renderLaporan();
-}
-function hapusTrans(i){trans.splice(i,1);localStorage.setItem('telor_trans',JSON.stringify(trans));render()}
-function renderBesar(){
-  let kode=document.getElementById('pilihAkun').value; let saldo=0; let rows='';
-  let all=[...trans.map(t=>({...t,tipe:'Transaksi'})),...ses.map(t=>({...t,tipe:'Penyesuaian',tgl:'31 - Akhir Bulan'}))];
-  all.forEach(t=>{
-    if(t.dr==kode){saldo+=t.jml; rows+=`<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td>${rp(t.jml)}</td><td>-</td><td>${rp(saldo)}</td></tr>`}
-    if(t.kr==kode){saldo-=t.jml; rows+=`<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td>-</td><td>${rp(t.jml)}</td><td>${rp(saldo)}</td></tr>`}
-  });
-  document.getElementById('tabelBesar').innerHTML=`<h4>${kode} - ${namaAkun(kode)}</h4><table><tr><th>Tgl</th><th>Ket</th><th>Debit</th><th>Kredit</th><th>Saldo Akhir (Debit-Kredit)</th></tr>${rows||'<tr><td colspan=5>Belum ada transaksi</td></tr>'}</table><p><b>Saldo Akhir: ${rp(saldo)}</b> ${saldo>=0?'(Saldo Debit)':'(Saldo Kredit)'}</p>`;
-}
-function renderLaporan(){
-  let s=hitungSaldo(); let htmlNS='<table><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr>'; let totD=0,totK=0;
-  COA.forEach(c=>{let net=s[c[0]].debit - s[c[0]].kredit; if(net>0){htmlNS+=`<tr><td>${c[0]} - ${c[1]}</td><td>${rp(net)}</td><td>-</td></tr>`;totD+=net} else if(net<0){htmlNS+=`<tr><td>${c[0]} - ${c[1]}</td><td>-</td><td>${rp(-net)}</td></tr>`;totK+=-net}});
-  htmlNS+=`<tr><th>Total</th><th>${rp(totD)}</th><th>${rp(totK)}</th></tr></table>${totD==totK?'✅ BALANCE - Neraca Saldo Seimbang!':'⚠️ TIDAK BALANCE, cek input!'}`;
-  document.getElementById('neracaSaldo').innerHTML=htmlNS;
+    // Fungsi render daftar transaksi
+    function renderList() {
+        let lt = document.getElementById('listTransaksi');
+        
+        if (trans.length === 0) {
+            lt.innerHTML = '<p>Belum ada transaksi.</p>';
+            return;
+        }
 
-  // Worksheet sederhana
-  let ws='<table><tr><th>Akun</th><th>Neraca Saldo D</th><th>Neraca Saldo K</th><th>Laba Rugi D</th><th>Laba Rugi K</th><th>Neraca D</th><th>Neraca K</th></tr>';
-  COA.forEach(c=>{let net=s[c[0]].debit - s[c[0]].kredit; let isLR = ['401','501','502','503','504','505','506'].includes(c[0]); let d='',k='',lrd='',lrk='',nd='',nk='';
-    if(net>0){d=rp(net); if(isLR) lrd=rp(net); else nd=rp(net)} if(net<0){k=rp(-net); if(isLR) lrk=rp(-net); else nk=rp(-net)}
-    if(net!=0) ws+=`<tr><td>${c[1]}</td><td>${d}</td><td>${k}</td><td>${lrd}</td><td>${lrk}</td><td>${nd}</td><td>${nk}</td></tr>`});
-  ws+='</table>'; document.getElementById('worksheet').innerHTML=ws;
+        let html = '<h4>Daftar Transaksi Terakhir:</h4>';
+        // Menampilkan dari yang terbaru
+        trans.slice().reverse().forEach((t, index) => {
+            // Karena kita me-reverse, index asli harus dihitung ulang
+            let originalIndex = trans.length - 1 - index;
+            html += `<div class="list-item">
+                <b>${t.tgl}</b> | ${t.ket} <br>
+                <span style="color:green">Dr: ${namaAkun(t.dr)}</span> / 
+                <span style="color:red">Kr: ${namaAkun(t.kr)}</span> | 
+                <b>${rp(t.jml)}</b> 
+                <a href="#" onclick="hapus(${originalIndex});return false" style="color:red; float:right;">[Hapus]</a>
+            </div>`;
+        });
+        lt.innerHTML = html;
+    }
 
-  // Laba Rugi
-  let penjualan = Math.max(0, -(s['401'].debit - s['401'].kredit));
-  let biaya = ['501','502','503','504','505','506'].reduce((a,k)=>a+Math.max(0,(s[k].debit - s[k].kredit)),0);
-  let laba = penjualan - biaya;
-  document.getElementById('labaRugi').innerHTML=`<table><tr><th>Keterangan</th><th>Jumlah</th></tr><tr><td>Penjualan Telur</td><td>${rp(penjualan)}</td></tr><tr><td>Total Biaya Produksi / Operasional</td><td>(${rp(biaya)})</td></tr><tr><th>Laba / (Rugi) Bersih</th><th>${rp(laba)}</th></tr></table>`;
+    // Fungsi tambah transaksi
+    function tambah() {
+        let d = {
+            tgl: document.getElementById('tgl').value,
+            ket: document.getElementById('ket').value,
+            dr: document.getElementById('debit').value,
+            kr: document.getElementById('kredit').value,
+            jml: Number(document.getElementById('jml').value),
+            jenis: document.getElementById('jenis').value
+        };
+        
+        if(!d.ket || !d.jml || d.dr == d.kr) { 
+            alert('Lengkapi data! Debit & Kredit tidak boleh sama.'); 
+            return; 
+        }
+        
+        trans.push(d);
+        localStorage.setItem('telor_trans', JSON.stringify(trans));
+        
+        // Reset form
+        document.getElementById('ket').value = ''; 
+        document.getElementById('jml').value = '';
+        
+        renderList(); 
+        alert('Transaksi tersimpan!');
+    }
 
-  // Perubahan Modal
-  let modalAwal = Math.max(0, -(s['301'].debit - s['301'].kredit));
-  let prive = Math.max(0,(s['302'].debit - s['302'].kredit));
-  let modalAkhir = modalAwal + laba - prive;
-  document.getElementById('perubahanModal').innerHTML=`<table><tr><th>Keterangan</th><th>Jumlah</th></tr><tr><td>Modal Awal</td><td>${rp(modalAwal)}</td></tr><tr><td>+ Laba Bersih</td><td>${rp(laba)}</td></tr><tr><td>- Prive</td><td>(${rp(prive)})</td></tr><tr><th>Modal Akhir</th><th>${rp(modalAkhir)}</th></tr></table><p class="small">Catatan: Untuk Modal Awal yang benar, input saldo awal modal di jurnal umum.</p>`;
+    // Fungsi hapus satu transaksi
+    function hapus(i) {
+        if(confirm('Hapus transaksi ini?')) {
+            trans.splice(i, 1); 
+            localStorage.setItem('telor_trans', JSON.stringify(trans)); 
+            renderList();
+        }
+    }
 
-  // Neraca (Posisi Keuangan)
-  let asetLancar = ['101','102','103'].reduce((a,k)=>a+Math.max(0,(s[k].debit - s[k].kredit)),0);
-  let asetTetap = ['104','105'].reduce((a,k)=>a+Math.max(0,(s[k].debit - s[k].kredit)),0);
-  let akumPenyusutan = Math.max(0, -(s['106'].debit - s['106'].kredit));
-  let totalAset = asetLancar + asetTetap - akumPenyusutan;
-  
-  let utang = Math.max(0, -(s['201'].debit - s['201'].kredit));
-  let totalKewajibanModal = utang + modalAkhir;
-  
-  document.getElementById('neraca').innerHTML=`<table>
-    <tr><th>ASET</th><th>Jumlah</th><th>KEWAJIBAN & MODAL</th><th>Jumlah</th></tr>
-    <tr><td>Aset Lancar</td><td>${rp(asetLancar)}</td><td>Utang Usaha</td><td>${rp(utang)}</td></tr>
-    <tr><td>Aset Tetap (Net)</td><td>${rp(asetTetap - akumPenyusutan)}</td><td>Modal Akhir</td><td>${rp(modalAkhir)}</td></tr>
-    <tr><th>Total Aset</th><th>${rp(totalAset)}</th><th>Total Kewajiban & Modal</th><th>${rp(totalKewajibanModal)}</th></tr>
-  </table>`;
+    // Fungsi hapus semua data (Reset)
+    function hapusSemua() {
+        if(confirm('PERINGATAN: Hapus semua data transaksi dan penyesuaian? Tindakan ini tidak bisa dibatalkan.')) { 
+            localStorage.clear(); 
+            trans = []; 
+            ses = []; 
+            renderList(); 
+            alert('Semua data telah dihapus.');
+        }
+    }
 
-  // Cash Flow (Metode Langsung Sederhana)
-  let kasMasuk = trans.filter(t=>t.dr=='101').reduce((a,t)=>a+t.jml,0);
-  let kasKeluar = trans.filter(t=>t.kr=='101').reduce((a,t)=>a+t.jml,0);
-  let arusKasBersih = kasMasuk - kasKeluar;
-  document.getElementById('cashflow').innerHTML=`<table>
-    <tr><th>Keterangan</th><th>Jumlah</th></tr>
-    <tr><td>Kas Masuk (Penerimaan)</td><td>${rp(kasMasuk)}</td></tr>
-    <tr><td>Kas Keluar (Pengeluaran)</td><td>(${rp(kasKeluar)})</td></tr>
-    <tr><th>Arus Kas Bersih</th><th>${rp(arusKasBersih)}</th></tr>
-  </table>`;
-}
-
-// Jalankan render pertama kali saat halaman dimuat
-render();
+    // Jalankan render saat halaman dibuka
+    renderList();
 </script>
 </body>
 </html>
