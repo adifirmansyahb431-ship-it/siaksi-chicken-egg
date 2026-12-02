@@ -8,11 +8,13 @@
     body { font-family: Arial, sans-serif; background: #F3E5F5; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
+    
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
     .nav a.active { background: #6A1B9A; color: white; }
     
+    /* Tombol Kembali Diperkecil */
     .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
     .btn-kembali:hover { background: #6A1B9A; }
 
@@ -20,7 +22,7 @@
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); max-width: 1000px; margin: 0 auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
     th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-    th { background: #E1BEE7; }
+    th { background: #E1BEE7; color: #4A148C; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     select { width: 100%; padding: 9px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box; }
@@ -51,13 +53,48 @@
 <script>
     function renderBesar() {
         let kode = document.getElementById('pilihAkun').value;
-        let saldo = 0; let rows = '';
+        let saldo = 0; 
+        let rows = '';
         let all = [...trans.map(t=>({...t, tipe:'Transaksi', tgl:t.tgl})), ...ses.map(t=>({...t, tipe:'Penyesuaian', tgl:'Akhir Bulan'}))];
+        
         all.forEach(t => {
-            if(t.dr == kode) { saldo += t.jml; rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td class="text-debit">${rp(t.jml)}</td><td>-</td><td>${rp(saldo)}</td></tr>`; }
-            if(t.kr == kode) { saldo -= t.jml; rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td>-</td><td class="text-kredit">${rp(t.jml)}</td><td>${rp(saldo)}</td></tr>`; }
+            if(t.dr == kode) { 
+                saldo += t.jml; 
+                // Tampilkan saldo berjalan. Jika minus, kita format nanti di bawah
+                let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
+                rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td class="text-debit">${rp(t.jml)}</td><td>-</td><td>${saldoTampil}</td></tr>`; 
+            }
+            if(t.kr == kode) { 
+                saldo -= t.jml; 
+                let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
+                rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td>-</td><td class="text-kredit">${rp(t.jml)}</td><td>${saldoTampil}</td></tr>`; 
+            }
         });
-        document.getElementById('tabelBesar').innerHTML = `<h4>${kode} - ${namaAkun(kode)}</h4><table><thead><tr><th>Tgl</th><th>Ket</th><th>Debit</th><th>Kredit</th><th>Saldo</th></tr></thead><tbody>${rows || '<tr><td colspan="5" style="text-align:center;">Belum ada transaksi</td></tr>'}</tbody></table><p style="margin-top:15px; font-size:16px;"><b>Saldo Akhir: ${rp(saldo)}</b> (${saldo >= 0 ? 'Debit' : 'Kredit'})</p>`;
+
+        // Format saldo akhir
+        let saldoAkhirTampil = "";
+        let tipeSaldo = "";
+        if (saldo >= 0) {
+            saldoAkhirTampil = rp(saldo);
+            tipeSaldo = "Debit";
+        } else {
+            saldoAkhirTampil = rp(Math.abs(saldo)); // Ubah ke positif untuk tampilan
+            tipeSaldo = "Kredit";
+        }
+
+        document.getElementById('tabelBesar').innerHTML = `
+            <h4>${kode} - ${namaAkun(kode)}</h4>
+            <table>
+                <thead>
+                    <tr><th>Tgl</th><th>Ket</th><th>Debit</th><th>Kredit</th><th>Saldo Berjalan</th></tr>
+                </thead>
+                <tbody>
+                    ${rows || '<tr><td colspan="5" style="text-align:center;">Belum ada transaksi</td></tr>'}
+                </tbody>
+            </table>
+            <p style="margin-top:15px; font-size:16px;">
+                <b>Saldo Akhir: ${saldoAkhirTampil} (${tipeSaldo})</b>
+            </p>`;
     }
     renderBesar();
 </script>
