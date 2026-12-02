@@ -9,13 +9,12 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
-    /* Navigasi Ungu (Hanya Logout) */
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
     
-    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
-    .btn-kembali:hover { background: #6A1B9A; }
+    .btn-kembali { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 11px; font-weight: bold; background-color: #6a1b9a; color: #ffffff; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; transition: all 0.2s ease; margin: 5px 20px; width: fit-content; }
+    .btn-kembali:hover { background-color: #8e24aa; transform: translateY(-1px); }
 
     .main-content { flex: 1; overflow-y: auto; padding: 20px; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); max-width: 1000px; margin: 0 auto; }
@@ -25,7 +24,7 @@
     .sub-menu button.active { background: #6A1B9A; color: white; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-    th { background: #E1BEE7; }
+    th { background: #E1BEE7; color: #4A148C; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     .total-row { background: #F3E5F5; font-weight: bold; }
@@ -38,7 +37,6 @@
 <div class="header-area">
     <h2>📒 Jurnal Khusus Manufaktur</h2>
     <div class="nav">
-        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
         <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
@@ -66,7 +64,7 @@
 
 <script>
     function renderJurnalKhusus(jenis) {
-        // Pastikan data 'trans' sudah dimuat dari Firebase
+        // Filter transaksi berdasarkan jenis jurnal
         let data = trans.filter(t => t.jenis === jenis);
         let container = document.getElementById('tabelContainer');
         
@@ -86,12 +84,40 @@
         let html = `<table><thead><tr><th style="width: 15%;">Tanggal</th><th style="width: 35%;">Keterangan</th><th style="width: 20%;">${kolomDebit}</th><th style="width: 20%;">${kolomKredit}</th><th style="width: 10%;">Jumlah (Rp)</th></tr></thead><tbody>`;
         let total = 0;
         
-        // Urutkan berdasarkan tanggal
-        let sortedData = [...data].sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
-        
-        sortedData.forEach(t => { 
-            html += `<tr><td>${t.tgl}</td><td>${t.ket}</td><td class="text-debit">${namaAkun(t.dr)}</td><td class="text-kredit">${namaAkun(t.kr)}</td><td>${rp(t.jml)}</td></tr>`; 
-            total += t.jml; 
+        data.forEach(t => {
+            let debitAkun = "-";
+            let kreditAkun = "-";
+            let nominal = 0;
+
+            // Baca format rincian (multi-baris)
+            if (t.rincian) {
+                t.rincian.forEach(r => {
+                    if (r.posisi === 'dr') {
+                        debitAkun = namaAkun(r.akun);
+                        nominal = r.nominal;
+                    }
+                    if (r.posisi === 'kr') {
+                        kreditAkun = namaAkun(r.akun);
+                        // Jika nominal debit belum di-set, ambil dari kredit
+                        if(nominal === 0) nominal = r.nominal; 
+                    }
+                });
+            } 
+            // Fallback untuk data lama
+            else {
+                debitAkun = namaAkun(t.dr);
+                kreditAkun = namaAkun(t.kr);
+                nominal = t.jml;
+            }
+
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>${t.ket}</td>
+                <td class="text-debit">${debitAkun}</td>
+                <td class="text-kredit">${kreditAkun}</td>
+                <td>${rp(nominal)}</td>
+            </tr>`;
+            total += nominal; 
         });
         
         html += `<tr class="total-row"><td colspan="4" style="text-align:right;">TOTAL ${jenis.toUpperCase()}</td><td>${rp(total)}</td></tr></tbody></table>`;
@@ -104,11 +130,11 @@
         renderJurnalKhusus(jenis);
     }
 
-    // Render awal (saat halaman pertama kali dibuka)
+    // Render awal saat halaman dibuka
     renderJurnalKhusus('JK-Pembelian');
     
     // Catatan: app.js akan memanggil ulang fungsi ini secara otomatis 
-    // ketika data dari Firebase selesai dimuat (melalui sinkronkanData).
+    // ketika data dari Firebase selesai dimuat.
 </script>
 </body>
 </html>
