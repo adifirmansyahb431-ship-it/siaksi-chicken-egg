@@ -9,20 +9,18 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
-    /* Navigasi Ungu (Hanya Logout) */
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
     
-    /* Tombol Kembali Diperkecil */
-    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
-    .btn-kembali:hover { background: #6A1B9A; }
+    .btn-kembali { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 11px; font-weight: bold; background-color: #6a1b9a; color: #ffffff; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; transition: all 0.2s ease; margin: 5px 20px; width: fit-content; }
+    .btn-kembali:hover { background-color: #8e24aa; transform: translateY(-1px); }
 
     .main-content { flex: 1; overflow-y: auto; padding: 20px; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); max-width: 1000px; margin: 0 auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
     th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-    th { background: #E1BEE7; color: #4A148C; position: sticky; top: 0; }
+    th { background: #E1BEE7; color: #4A148C; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     select { width: 100%; padding: 9px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box; }
@@ -35,7 +33,6 @@
 <div class="header-area">
     <h2>📚 Buku Besar</h2>
     <div class="nav">
-        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
         <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
@@ -65,22 +62,50 @@
         let saldo = 0; 
         let rows = '';
         
-        // Gabungkan transaksi dan penyesuaian, lalu urutkan berdasarkan tanggal (paling lama ke terbaru)
-        let all = [
-            ...trans.map(t=>({...t, tipe:'Transaksi'})), 
-            ...ses.map(t=>({...t, tipe:'Penyesuaian', tgl:'Akhir Bulan'}))
-        ].sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
+        // Gabungkan transaksi dan penyesuaian
+        // Untuk transaksi multi-baris, kita perlu "memecah" rincian menjadi baris tersendiri
+        let allData = [];
         
-        all.forEach(t => {
-            if(t.dr == kode) { 
-                saldo += t.jml; 
-                let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
-                rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td class="text-debit">${rp(t.jml)}</td><td>-</td><td>${saldoTampil}</td></tr>`; 
+        trans.forEach(t => {
+            if (t.rincian) {
+                t.rincian.forEach(r => {
+                    allData.push({
+                        tgl: t.tgl,
+                        ket: t.ket,
+                        tipe: 'Transaksi',
+                        akun: r.akun,
+                        posisi: r.posisi,
+                        nominal: r.nominal
+                    });
+                });
+            } else {
+                // Fallback data lama
+                if(t.dr == kode) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.dr, posisi: 'dr', nominal: t.jml });
+                if(t.kr == kode) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.kr, posisi: 'kr', nominal: t.jml });
             }
-            if(t.kr == kode) { 
-                saldo -= t.jml; 
+        });
+
+        ses.forEach(t => {
+            if(t.dr == kode) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.dr, posisi: 'dr', nominal: t.jml });
+            if(t.kr == kode) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.kr, posisi: 'kr', nominal: t.jml });
+        });
+
+        // Urutkan berdasarkan tanggal
+        allData.sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
+
+        // Filter hanya data yang akunnya sesuai dengan pilihan
+        let filteredData = allData.filter(d => d.akun === kode);
+
+        filteredData.forEach(d => {
+            if(d.posisi === 'dr') { 
+                saldo += d.nominal; 
                 let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
-                rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td>-</td><td class="text-kredit">${rp(t.jml)}</td><td>${saldoTampil}</td></tr>`; 
+                rows += `<tr><td>${d.tgl}</td><td>${d.ket} (${d.tipe})</td><td class="text-debit">${rp(d.nominal)}</td><td>-</td><td>${saldoTampil}</td></tr>`; 
+            }
+            if(d.posisi === 'kr') { 
+                saldo -= d.nominal; 
+                let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
+                rows += `<tr><td>${d.tgl}</td><td>${d.ket} (${d.tipe})</td><td>-</td><td class="text-kredit">${rp(d.nominal)}</td><td>${saldoTampil}</td></tr>`; 
             }
         });
 
