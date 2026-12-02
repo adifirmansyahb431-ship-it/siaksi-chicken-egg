@@ -8,10 +8,11 @@
     body { font-family: Arial, sans-serif; background: #F3E5F5; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
-    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
+    
+    /* Navigasi Ungu (Hanya Logout) */
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
-    .nav a.active { background: #6A1B9A; color: white; }
     
     .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
     .btn-kembali:hover { background: #6A1B9A; }
@@ -37,7 +38,8 @@
 <div class="header-area">
     <h2>📒 Jurnal Khusus Manufaktur</h2>
     <div class="nav">
-   <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
+        <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
 
@@ -55,29 +57,58 @@
         <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b> - Dibuat oleh: <b>Adi Firmansyah</b></div>
     </div>
 </div>
+
+<!-- Panggil Library Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- Panggil app.js -->
 <script src="app.js"></script>
+
 <script>
     function renderJurnalKhusus(jenis) {
+        // Pastikan data 'trans' sudah dimuat dari Firebase
         let data = trans.filter(t => t.jenis === jenis);
         let container = document.getElementById('tabelContainer');
-        if (data.length === 0) { container.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px;">Belum ada transaksi untuk kategori <b>${jenis}</b>.</p>`; return; }
-        let kolomDebit = "Akun Debit"; let kolomKredit = "Akun Kredit";
+        
+        if (data.length === 0) { 
+            container.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px;">Belum ada transaksi untuk kategori <b>${jenis}</b>.</p>`; 
+            return; 
+        }
+        
+        let kolomDebit = "Akun Debit"; 
+        let kolomKredit = "Akun Kredit";
+        
         if(jenis === 'JK-Pembelian') { kolomDebit = "Persediaan (Dr)"; kolomKredit = "Utang (Kr)"; }
         if(jenis === 'JK-Penjualan') { kolomDebit = "Piutang (Dr)"; kolomKredit = "Penjualan (Kr)"; }
         if(jenis === 'JK-Penerimaan Kas') { kolomDebit = "Kas (Dr)"; kolomKredit = "Sumber Kas (Kr)"; }
         if(jenis === 'JK-Pengeluaran Kas') { kolomDebit = "Pengeluaran (Dr)"; kolomKredit = "Kas (Kr)"; }
+        
         let html = `<table><thead><tr><th style="width: 15%;">Tanggal</th><th style="width: 35%;">Keterangan</th><th style="width: 20%;">${kolomDebit}</th><th style="width: 20%;">${kolomKredit}</th><th style="width: 10%;">Jumlah (Rp)</th></tr></thead><tbody>`;
         let total = 0;
-        data.forEach(t => { html += `<tr><td>${t.tgl}</td><td>${t.ket}</td><td class="text-debit">${namaAkun(t.dr)}</td><td class="text-kredit">${namaAkun(t.kr)}</td><td>${rp(t.jml)}</td></tr>`; total += t.jml; });
+        
+        // Urutkan berdasarkan tanggal
+        let sortedData = [...data].sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
+        
+        sortedData.forEach(t => { 
+            html += `<tr><td>${t.tgl}</td><td>${t.ket}</td><td class="text-debit">${namaAkun(t.dr)}</td><td class="text-kredit">${namaAkun(t.kr)}</td><td>${rp(t.jml)}</td></tr>`; 
+            total += t.jml; 
+        });
+        
         html += `<tr class="total-row"><td colspan="4" style="text-align:right;">TOTAL ${jenis.toUpperCase()}</td><td>${rp(total)}</td></tr></tbody></table>`;
         container.innerHTML = html;
     }
+
     function pilihJurnal(jenis, btnElement) {
         document.querySelectorAll('.sub-menu button').forEach(btn => btn.classList.remove('active'));
         btnElement.classList.add('active');
         renderJurnalKhusus(jenis);
     }
+
+    // Render awal (saat halaman pertama kali dibuka)
     renderJurnalKhusus('JK-Pembelian');
+    
+    // Catatan: app.js akan memanggil ulang fungsi ini secara otomatis 
+    // ketika data dari Firebase selesai dimuat (melalui sinkronkanData).
 </script>
 </body>
 </html>
