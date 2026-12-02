@@ -9,11 +9,10 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
-    /* Navigasi Ungu */
-    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
+    /* Navigasi Ungu (Hanya Logout) */
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
-    .nav a.active { background: #6A1B9A; color: white; }
     
     /* Tombol Kembali Diperkecil */
     .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
@@ -55,7 +54,8 @@
 <div class="header-area">
     <h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
     <div class="nav">
-   <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
+        <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
 
@@ -87,29 +87,85 @@
         <div id="listTransaksi" style="flex: 1;"></div>
     </div>
 </div>
+
+<!-- Panggil Library Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- Panggil app.js Anda -->
 <script src="app.js"></script>
+
 <script>
     document.getElementById('tgl').valueAsDate = new Date();
+
+    // Fungsi render list transaksi
     function renderList() {
         let lt = document.getElementById('listTransaksi');
         if (trans.length === 0) { lt.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Belum ada transaksi.</p>'; return; }
+        
         let html = `<table><thead><tr><th>Tgl</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Nominal</th><th>Aksi</th></tr></thead><tbody>`;
-        trans.slice().reverse().forEach((t, index) => {
-            let originalIndex = trans.length - 1 - index;
-            html += `<tr><td>${t.tgl}</td><td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td><td class="text-debit">${namaAkun(t.dr)}</td><td class="text-kredit">${namaAkun(t.kr)}</td><td><b>${rp(t.jml)}</b></td><td><a href="#" class="btn-hapus" onclick="hapus(${originalIndex});return false">[X]</a></td></tr>`;
+        
+        // Urutkan berdasarkan tanggal (terbaru di atas)
+        let sortedTrans = [...trans].sort((a, b) => new Date(b.tgl) - new Date(a.tgl));
+        
+        sortedTrans.forEach((t) => {
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td>
+                <td class="text-debit">${namaAkun(t.dr)}</td>
+                <td class="text-kredit">${namaAkun(t.kr)}</td>
+                <td><b>${rp(t.jml)}</b></td>
+                <td><a href="#" class="btn-hapus" onclick="hapus('${t.id}');return false">[X]</a></td>
+            </tr>`;
         });
-        html += `</tbody></table>`; lt.innerHTML = html;
+        html += `</tbody></table>`; 
+        lt.innerHTML = html;
     }
+
+    // Fungsi tambah transaksi ke Firebase
     function tambah() {
-        let d = { tgl: document.getElementById('tgl').value, ket: document.getElementById('ket').value, dr: document.getElementById('debit').value, kr: document.getElementById('kredit').value, jml: Number(document.getElementById('jml').value), jenis: document.getElementById('jenis').value };
+        let d = { 
+            tgl: document.getElementById('tgl').value, 
+            ket: document.getElementById('ket').value, 
+            dr: document.getElementById('debit').value, 
+            kr: document.getElementById('kredit').value, 
+            jml: Number(document.getElementById('jml').value), 
+            jenis: document.getElementById('jenis').value 
+        };
+        
         if(!d.ket || !d.jml || d.dr == d.kr) { alert('Lengkapi data! Debit & Kredit tidak boleh sama.'); return; }
-        trans.push(d); localStorage.setItem('telor_trans', JSON.stringify(trans));
-        document.getElementById('ket').value = ''; document.getElementById('jml').value = ''; document.getElementById('ket').focus();
-        renderList();
+        
+        // Simpan ke Firebase
+        db.collection("transaksi").add(d).then(() => {
+            document.getElementById('ket').value = ''; 
+            document.getElementById('jml').value = ''; 
+            document.getElementById('ket').focus();
+        }).catch((error) => {
+            console.error("Error: ", error);
+            alert('Gagal menyimpan data ke Cloud.');
+        });
     }
-    function hapus(i) { if(confirm('Hapus transaksi ini?')) { trans.splice(i, 1); localStorage.setItem('telor_trans', JSON.stringify(trans)); renderList(); } }
-    function hapusSemua() { if(confirm('PERINGATAN: Hapus semua data transaksi?')) { localStorage.clear(); trans = []; ses = []; renderList(); } }
-    renderList();
+
+    // Fungsi hapus transaksi dari Firebase
+    function hapus(id) { 
+        if(confirm('Hapus transaksi ini?')) { 
+            db.collection("transaksi").doc(id).delete().then(() => {
+                // Data akan otomatis ter-refresh oleh sinkronkanData()
+            }).catch((error) => {
+                console.error("Error: ", error);
+            });
+        } 
+    }
+
+    // Fungsi hapus semua data
+    function hapusSemua() { 
+        if(confirm('PERINGATAN: Hapus semua data transaksi?')) { 
+            db.collection("transaksi").get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    doc.ref.delete();
+                });
+            });
+        } 
+    }
 </script>
 </body>
 </html>
