@@ -33,7 +33,6 @@
     .baris-jurnal { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; padding: 5px; background: #F3E5F5; border-radius: 5px; }
     .baris-jurnal select, .baris-jurnal input { margin: 0; }
 
-    /* Tabel */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
     th { background: #E1BEE7; position: sticky; top: 0; z-index: 1; color: #4A148C; }
@@ -78,7 +77,6 @@
         </div>
         
         <div id="containerBaris">
-            <!-- Baris pertama (Default) -->
             <div class="baris-jurnal">
                 <select class="akun" style="flex: 3;">
                     <option value="">-- Pilih Akun --</option>
@@ -109,7 +107,6 @@
     </div>
 </div>
 
-<!-- Panggil Library Firebase -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="app.js"></script>
@@ -117,40 +114,30 @@
 <script>
     document.getElementById('tgl').valueAsDate = new Date();
 
-    // Isi semua dropdown akun saat halaman dimuat
-    document.querySelectorAll('.akun').forEach(sel => isiSelect(sel.id || sel.className));
-    // Fungsi untuk mengisi dropdown akun di baris baru
     function isiDropdownBaru(el) {
-        el.innerHTML = COA.map(c => `<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
+        el.innerHTML = '<option value="">-- Pilih Akun --</option>' + COA.map(c => `<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
     }
 
     // Inisialisasi baris pertama
     const barisPertama = document.querySelector('.baris-jurnal');
     isiDropdownBaru(barisPertama.querySelector('.akun'));
 
-    // Fungsi Tambah Baris
     function tambahBaris() {
         let container = document.getElementById('containerBaris');
         let newRow = document.createElement('div');
         newRow.className = 'baris-jurnal';
         newRow.innerHTML = `
-            <select class="akun" style="flex: 3;">
-                <option value="">-- Pilih Akun --</option>
-            </select>
-            <select class="posisi" style="flex: 1;">
-                <option value="dr">Debit</option>
-                <option value="kr">Kredit</option>
-            </select>
+            <select class="akun" style="flex: 3;"><option value="">-- Pilih Akun --</option></select>
+            <select class="posisi" style="flex: 1;"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
             <input type="number" class="nominal" placeholder="Rp" style="flex: 2;" oninput="hitungTotal()">
             <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
         `;
         container.appendChild(newRow);
         isiDropdownBaru(newRow.querySelector('.akun'));
-        // Tambahkan event listener untuk input nominal baru
         newRow.querySelector('.nominal').addEventListener('input', hitungTotal);
+        newRow.querySelector('.posisi').addEventListener('change', hitungTotal);
     }
 
-    // Fungsi Hapus Baris
     function hapusBaris(btn) {
         let container = document.getElementById('containerBaris');
         if (container.children.length > 1) {
@@ -161,28 +148,22 @@
         }
     }
 
-    // Fungsi Hitung Total Debit & Kredit
     function hitungTotal() {
         let totalDebit = 0;
         let totalKredit = 0;
-        
         document.querySelectorAll('.baris-jurnal').forEach(row => {
             let posisi = row.querySelector('.posisi').value;
             let nominal = Number(row.querySelector('.nominal').value) || 0;
-            
             if (posisi === 'dr') totalDebit += nominal;
             if (posisi === 'kr') totalKredit += nominal;
         });
-
         document.getElementById('totalDebit').innerText = rp(totalDebit);
         document.getElementById('totalKredit').innerText = rp(totalKredit);
     }
 
-    // Tambahkan event listener untuk baris pertama
     barisPertama.querySelector('.nominal').addEventListener('input', hitungTotal);
     barisPertama.querySelector('.posisi').addEventListener('change', hitungTotal);
 
-    // Fungsi Simpan Jurnal ke Firebase
     function simpanJurnal() {
         let tgl = document.getElementById('tgl').value;
         let ket = document.getElementById('ket').value;
@@ -209,15 +190,7 @@
         if (rincian.length === 0) { alert('Isi minimal satu baris akun dan nominal!'); return; }
         if (totalDebit !== totalKredit) { alert('Jurnal Tidak Balance! Total Debit dan Kredit harus sama.'); return; }
 
-        // Simpan ke Firebase
-        let data = {
-            tgl: tgl,
-            ket: ket,
-            jenis: jenis,
-            rincian: rincian,
-            totalDebit: totalDebit,
-            totalKredit: totalKredit
-        };
+        let data = { tgl: tgl, ket: ket, jenis: jenis, rincian: rincian, totalDebit: totalDebit, totalKredit: totalKredit };
 
         db.collection("transaksi").add(data).then(() => {
             alert('Jurnal berhasil disimpan!');
@@ -238,6 +211,54 @@
             console.error("Error: ", error);
             alert('Gagal menyimpan data ke Cloud.');
         });
+    }
+
+    // RENDER LIST TRANSAKSI (Mendukung Multi-Baris)
+    function renderList() {
+        let lt = document.getElementById('listTransaksi');
+        if (trans.length === 0) { lt.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Belum ada transaksi.</p>'; return; }
+        
+        let html = `<table><thead><tr><th>Tgl</th><th>Keterangan</th><th>Rincian</th><th>Aksi</th></tr></thead><tbody>`;
+        
+        let sortedTrans = [...trans].sort((a, b) => new Date(b.tgl) - new Date(a.tgl));
+        
+        sortedTrans.forEach((t) => {
+            let rincianHtml = '';
+            if (t.rincian) {
+                t.rincian.forEach(r => {
+                    let kelas = r.posisi === 'dr' ? 'text-debit' : 'text-kredit';
+                    let label = r.posisi === 'dr' ? 'Dr' : 'Kr';
+                    rincianHtml += `<div class="${kelas}">${label}. ${namaAkun(r.akun)}: ${rp(r.nominal)}</div>`;
+                });
+            } else {
+                // Fallback untuk data lama
+                rincianHtml = `<div class="text-debit">Dr. ${namaAkun(t.dr)}: ${rp(t.jml)}</div>
+                               <div class="text-kredit">Kr. ${namaAkun(t.kr)}: ${rp(t.jml)}</div>`;
+            }
+
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td>
+                <td style="font-size:11px;">${rincianHtml}</td>
+                <td><a href="#" class="btn-hapus" onclick="hapus('${t.id}');return false">[X]</a></td>
+            </tr>`;
+        });
+        html += `</tbody></table>`; 
+        lt.innerHTML = html;
+    }
+
+    function hapus(id) { 
+        if(confirm('Hapus transaksi ini?')) { 
+            db.collection("transaksi").doc(id).delete();
+        } 
+    }
+
+    function hapusSemua() { 
+        if(confirm('PERINGATAN: Hapus semua data transaksi?')) { 
+            db.collection("transaksi").get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => { doc.ref.delete(); });
+            });
+        } 
     }
 </script>
 </body>
