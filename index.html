@@ -1,65 +1,201 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Input Transaksi - SIAKSI Telor</title>
 <style>
-body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:900px;margin:auto}
-h2{text-align:center;color:#BF360C}
-.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
-.nav a.active{background:#FF9800;color:white}
-.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:12px}
-input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
-.btn{width:100%;padding:11px;background:#EF6C00;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-.btn-danger{background:#C62828;margin-top:8px}
-.small{font-size:12px;color:#666; background:#FFF3E0; padding:8px; border-radius:5px; border-left:4px solid #FF9800; margin-bottom:10px;}
-.list-item{border-bottom:1px dashed #ccc; padding:8px 0; font-size:13px;}
-.list-item:last-child{border-bottom:none;}
+    /* === RESET & DASAR === */
+    * { box-sizing: border-box; }
+    body {
+        font-family: Arial, sans-serif;
+        background: #FFF8E1;
+        margin: 0;
+        padding: 0;
+        height: 100vh; /* Memenuhi tinggi layar */
+        display: flex;
+        flex-direction: column;
+        overflow: hidden; /* Mencegah seluruh halaman scroll */
+    }
+
+    /* === HEADER (KOP & MENU) - TETAP DI ATAS === */
+    .header-area {
+        background: #FFF8E1;
+        padding: 15px 20px 0 20px;
+        flex-shrink: 0; /* Mencegah header mengecil */
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        z-index: 10;
+    }
+    h2 { text-align: center; color: #BF360C; margin: 0 0 15px 0; }
+    
+    .nav {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        background: white;
+        padding: 10px;
+        border-radius: 8px 8px 0 0; /* Hanya sudut atas yang membulat */
+        box-shadow: 0 2px 5px rgba(0,0,0,.05);
+        border-bottom: 2px solid #FF9800;
+    }
+    .nav a {
+        text-decoration: none;
+        padding: 8px 15px;
+        background: #FFE0B2;
+        color: #333;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .nav a.active { background: #FF9800; color: white; }
+
+    /* === KONTEN UTAMA (DUA KOLOM) === */
+    .main-content {
+        display: flex;
+        flex: 1; /* Mengisi sisa ruang di bawah header */
+        overflow: hidden; /* Penting untuk scroll independen */
+        padding: 15px 20px;
+        gap: 15px;
+    }
+
+    /* Kolom Kiri: Form Input */
+    .col-left {
+        flex: 0 0 40%; /* Lebar 40% */
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto; /* Scroll hanya di kolom ini jika form panjang */
+    }
+
+    /* Kolom Kanan: Hasil Transaksi */
+    .col-right {
+        flex: 1; /* Mengisi sisa ruang (60%) */
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto; /* Scroll hanya di kolom ini jika list panjang */
+    }
+
+    /* === STYLING FORM & TABEL === */
+    h3 { margin-top: 0; color: #BF360C; border-bottom: 2px solid #FFE0B2; padding-bottom: 8px; }
+    
+    input, select {
+        width: 100%;
+        padding: 9px;
+        margin: 5px 0 12px 0;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+    }
+    label { font-weight: bold; font-size: 13px; color: #555; }
+    
+    .btn {
+        width: 100%;
+        padding: 12px;
+        background: #EF6C00;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .btn:hover { background: #E65100; }
+    .btn-danger { background: #C62828; margin-top: 8px; }
+    .btn-danger:hover { background: #B71C1C; }
+
+    .small { font-size: 12px; color: #666; background: #FFF3E0; padding: 10px; border-radius: 5px; border-left: 4px solid #FF9800; margin-bottom: 15px; line-height: 1.4; }
+    
+    /* Tabel List Transaksi */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+    th { background: #FFE0B2; position: sticky; top: 0; z-index: 1; }
+    tr:hover { background: #FFF8E1; }
+    .text-debit { color: #2E7D32; font-weight: bold; }
+    .text-kredit { color: #C62828; font-weight: bold; }
+    .btn-hapus { color: red; text-decoration: none; font-weight: bold; }
+
+    /* Responsif untuk Layar HP (Menjadi 1 Kolom) */
+    @media (max-width: 768px) {
+        .main-content { flex-direction: column; overflow-y: auto; }
+        .col-left, .col-right { flex: none; width: 100%; overflow-y: visible; }
+        body { overflow: auto; height: auto; }
+    }
 </style>
 </head>
 <body>
-<h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
 
-<!-- Menu Navigasi -->
-<div class="nav">
-    <a href="index.html" class="nav-link active">Input</a>
-    <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
-    <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a> <!-- Link Baru -->
-    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
-    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
-    <a href="laporan.html" class="nav-link">Laporan</a>
+<!-- === HEADER TETAP === -->
+<div class="header-area">
+    <h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
+    <div class="nav">
+        <a href="index.html" class="nav-link active">Input</a>
+        <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
+        <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a>
+        <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+        <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+        <a href="laporan.html" class="nav-link">Laporan</a>
+        <!-- Tombol Logout (Opsional, jika sudah pakai login) -->
+        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+    </div>
 </div>
 
-<div class="card">
-    <h3>Input Transaksi Harian</h3>
-    <div class="small">
-        <b>Panduan Alur Manufaktur:</b><br>
-        1. Beli Pakan/Obat: Debit Persediaan, Kredit Kas.<br>
-        2. Pakai Pakan/Obat: Debit BDP, Kredit Persediaan.<br>
-        3. Bayar Gaji/Penyusutan: Debit BDP, Kredit Kas/Akum. Penyusutan.<br>
-        4. Panen Telur: Debit Persediaan Telur (Barang Jadi), Kredit BDP.<br>
-        5. Jual Telur: Debit Kas, Kredit Penjualan.
+<!-- === KONTEN DUA KOLOM === -->
+<div class="main-content">
+    
+    <!-- KOLOM KIRI: FORM INPUT -->
+    <div class="col-left">
+        <h3>Form Input</h3>
+        
+        <div class="small">
+            <b>Panduan:</b><br>
+            1. Beli Pakan: Dr Persediaan, Kr Kas.<br>
+            2. Pakai Pakan: Dr BDP, Kr Persediaan.<br>
+            3. Panen Telur: Dr Persediaan Telur, Kr BDP.<br>
+            4. Jual Telur: Dr Kas, Kr Penjualan.
+        </div>
+        
+        <label>Tanggal</label>
+        <input type="date" id="tgl">
+        
+        <label>Keterangan</label>
+        <input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
+        
+        <label>Akun DEBIT</label>
+        <select id="debit"></select>
+        
+        <label>Akun KREDIT</label>
+        <select id="kredit"></select>
+        
+        <label>Jumlah (Rp)</label>
+        <input type="number" id="jml" placeholder="12000000">
+        
+        <label>Jenis Jurnal</label>
+        <select id="jenis">
+            <option value="JU">Jurnal Umum</option>
+            <option value="JK-Pembelian">Jurnal Khusus Pembelian</option>
+            <option value="JK-Penjualan">Jurnal Khusus Penjualan</option>
+            <option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option>
+            <option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option>
+        </select>
+        
+        <button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
+        <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data (Reset)</button>
     </div>
-    
-    <label>Tanggal</label><input type="date" id="tgl">
-    <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
-    <label>Akun DEBIT</label><select id="debit"></select>
-    <label>Akun KREDIT</label><select id="kredit"></select>
-    <label>Jumlah (Rp)</label><input type="number" id="jml" placeholder="12000000">
-    <label>Jenis Jurnal</label>
-    <select id="jenis">
-        <option value="JU">Jurnal Umum</option>
-        <option value="JK-Pembelian">Jurnal Khusus Pembelian</option>
-        <option value="JK-Penjualan">Jurnal Khusus Penjualan</option>
-        <option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option>
-        <option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option>
-    </select>
-    
-    <button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
-    <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data</button>
-    
-    <div id="listTransaksi" style="margin-top:15px;"></div>
+
+    <!-- KOLOM KANAN: HASIL TRANSAKSI -->
+    <div class="col-right">
+        <h3>Daftar Transaksi Tersimpan</h3>
+        <div id="listTransaksi" style="flex: 1;">
+            <!-- Tabel akan dirender di sini oleh JavaScript -->
+        </div>
+    </div>
+
 </div>
 
 <!-- Panggil app.js untuk data COA dan fungsi dasar -->
@@ -70,28 +206,42 @@ input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-ra
     isiSelect('kredit');
     document.getElementById('tgl').valueAsDate = new Date();
 
-    // Fungsi render daftar transaksi
+    // Fungsi render daftar transaksi (disesuaikan menjadi bentuk tabel)
     function renderList() {
         let lt = document.getElementById('listTransaksi');
         
         if (trans.length === 0) {
-            lt.innerHTML = '<p>Belum ada transaksi.</p>';
+            lt.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Belum ada transaksi yang diinput.</p>';
             return;
         }
 
-        let html = '<h4>Daftar Transaksi Terakhir:</h4>';
+        let html = `<table>
+            <thead>
+                <tr>
+                    <th>Tgl</th>
+                    <th>Keterangan</th>
+                    <th>Debit</th>
+                    <th>Kredit</th>
+                    <th>Nominal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>`;
+            
         // Menampilkan dari yang terbaru
         trans.slice().reverse().forEach((t, index) => {
-            // Karena kita me-reverse, index asli harus dihitung ulang
             let originalIndex = trans.length - 1 - index;
-            html += `<div class="list-item">
-                <b>${t.tgl}</b> | ${t.ket} <br>
-                <span style="color:green">Dr: ${namaAkun(t.dr)}</span> / 
-                <span style="color:red">Kr: ${namaAkun(t.kr)}</span> | 
-                <b>${rp(t.jml)}</b> 
-                <a href="#" onclick="hapus(${originalIndex});return false" style="color:red; float:right;">[Hapus]</a>
-            </div>`;
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td>
+                <td class="text-debit">${namaAkun(t.dr)}</td>
+                <td class="text-kredit">${namaAkun(t.kr)}</td>
+                <td><b>${rp(t.jml)}</b></td>
+                <td><a href="#" class="btn-hapus" onclick="hapus(${originalIndex});return false">[X]</a></td>
+            </tr>`;
         });
+        
+        html += `</tbody></table>`;
         lt.innerHTML = html;
     }
 
@@ -117,9 +267,9 @@ input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-ra
         // Reset form
         document.getElementById('ket').value = ''; 
         document.getElementById('jml').value = '';
+        document.getElementById('ket').focus(); // Fokus kembali ke input keterangan
         
         renderList(); 
-        alert('Transaksi tersimpan!');
     }
 
     // Fungsi hapus satu transaksi
@@ -131,14 +281,21 @@ input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-ra
         }
     }
 
-    // Fungsi hapus semua data (Reset)
+    // Fungsi hapus semua data
     function hapusSemua() {
-        if(confirm('PERINGATAN: Hapus semua data transaksi dan penyesuaian? Tindakan ini tidak bisa dibatalkan.')) { 
+        if(confirm('PERINGATAN: Hapus semua data transaksi?')) { 
             localStorage.clear(); 
             trans = []; 
             ses = []; 
             renderList(); 
-            alert('Semua data telah dihapus.');
+        }
+    }
+
+    // Fungsi Logout (Opsional)
+    function logout() {
+        if(confirm('Keluar dari aplikasi?')) {
+            sessionStorage.removeItem('isLoggedIn');
+            window.location.href = 'login.html';
         }
     }
 
