@@ -1,0 +1,28 @@
+/* =========================================
+   Tombol Kembali ke Dashboard (Kecil & Ungu)
+   ========================================= */
+.btn-kembali {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: Arial, sans-serif;
+
+  background-color: #6a1b9a;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-kembali:hover {
+  background-color: #8e24aa;
+  box-shadow: 0 4px 8px rgba(106, 27, 154, 0.35);
+  transform: translateY(-1px);
+}
