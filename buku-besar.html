@@ -9,11 +9,10 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
-    /* Navigasi Ungu */
-    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
+    /* Navigasi Ungu (Hanya Logout) */
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
-    .nav a.active { background: #6A1B9A; color: white; }
     
     /* Tombol Kembali Diperkecil */
     .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
@@ -23,7 +22,7 @@
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); max-width: 1000px; margin: 0 auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
     th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-    th { background: #E1BEE7; color: #4A148C; }
+    th { background: #E1BEE7; color: #4A148C; position: sticky; top: 0; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     select { width: 100%; padding: 9px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box; }
@@ -36,7 +35,8 @@
 <div class="header-area">
     <h2>📚 Buku Besar</h2>
     <div class="nav">
-   <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
+        <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
 
@@ -50,13 +50,26 @@
         <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b> - Dibuat oleh: <b>Adi Firmansyah</b></div>
     </div>
 </div>
+
+<!-- Panggil Library Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- Panggil app.js -->
 <script src="app.js"></script>
+
 <script>
     function renderBesar() {
         let kode = document.getElementById('pilihAkun').value;
+        if(!kode) return;
+
         let saldo = 0; 
         let rows = '';
-        let all = [...trans.map(t=>({...t, tipe:'Transaksi', tgl:t.tgl})), ...ses.map(t=>({...t, tipe:'Penyesuaian', tgl:'Akhir Bulan'}))];
+        
+        // Gabungkan transaksi dan penyesuaian, lalu urutkan berdasarkan tanggal (paling lama ke terbaru)
+        let all = [
+            ...trans.map(t=>({...t, tipe:'Transaksi'})), 
+            ...ses.map(t=>({...t, tipe:'Penyesuaian', tgl:'Akhir Bulan'}))
+        ].sort((a, b) => new Date(a.tgl) - new Date(b.tgl));
         
         all.forEach(t => {
             if(t.dr == kode) { 
@@ -95,7 +108,8 @@
                 <b>Saldo Akhir: ${saldoAkhirTampil} (${tipeSaldo})</b>
             </p>`;
     }
-    renderBesar();
+
+    // renderBesar() akan otomatis dipanggil oleh app.js setelah data dari Firebase selesai dimuat.
 </script>
 </body>
 </html>
