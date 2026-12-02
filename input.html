@@ -8,33 +8,46 @@
     body { font-family: Arial, sans-serif; background: #F3E5F5; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
-    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); border-bottom: 2px solid #FF9800; }
-    .nav a { text-decoration: none; padding: 8px 15px; background: #FFE0B2; color: #333; border-radius: 5px; font-size: 13px; font-weight: bold; }
-    .nav a.active { background: #FF9800; color: white; }
     
-    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 8px 15px; background: #FF9800; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 13px; transition: 0.2s; }
-    .btn-kembali:hover { background: #E65100; }
+    /* Navigasi Ungu */
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
+    .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
+    .nav a:hover { background: #CE93D8; }
+    .nav a.active { background: #6A1B9A; color: white; }
+    
+    /* Tombol Kembali Diperkecil */
+    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
+    .btn-kembali:hover { background: #6A1B9A; }
 
     .main-content { display: flex; flex: 1; overflow: hidden; padding: 0 20px 15px 20px; gap: 15px; }
-    .col-left { flex: 0 0 40%; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow-y: auto; }
-    .col-right { flex: 1; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow-y: auto; }
-    h3 { margin-top: 0; color: #6A1B9A; border-bottom: 2px solid #FFE0B2; padding-bottom: 8px; }
+    .col-left { flex: 0 0 40%; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); display: flex; flex-direction: column; overflow-y: auto; }
+    .col-right { flex: 1; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); display: flex; flex-direction: column; overflow-y: auto; }
+    
+    h3 { margin-top: 0; color: #6A1B9A; border-bottom: 2px solid #E1BEE7; padding-bottom: 8px; }
     input, select { width: 100%; padding: 9px; margin: 5px 0 12px 0; border: 1px solid #ccc; border-radius: 7px; }
     label { font-weight: bold; font-size: 13px; color: #555; }
-    .btn { width: 100%; padding: 12px; background: #EF6C00; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    .btn:hover { background: #E65100; }
+    
+    /* Tombol Utama Ungu */
+    .btn { width: 100%; padding: 12px; background: #6A1B9A; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    .btn:hover { background: #4A148C; }
     .btn-danger { background: #C62828; margin-top: 8px; }
     .btn-danger:hover { background: #B71C1C; }
-    .small { font-size: 12px; color: #666; background: #FFF3E0; padding: 10px; border-radius: 5px; border-left: 4px solid #FF9800; margin-bottom: 15px; line-height: 1.4; }
+    
+    /* Kotak Panduan */
+    .small { font-size: 12px; color: #666; background: #F3E5F5; padding: 10px; border-radius: 5px; border-left: 4px solid #AB47BC; margin-bottom: 15px; line-height: 1.4; }
+    
+    /* Tabel */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
-    th { background: #FFE0B2; position: sticky; top: 0; z-index: 1; }
+    th { background: #E1BEE7; position: sticky; top: 0; z-index: 1; color: #4A148C; }
     tr:hover { background: #F3E5F5; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     .btn-hapus { color: red; text-decoration: none; font-weight: bold; }
-    .footer-copyright { text-align: center; font-size: 12px; color: #888; padding: 15px 10px; margin-top: auto; border-top: 1px solid #e0e0e0; background-color: white; flex-shrink: 0; }
+    
+    .footer-copyright { text-align: center; font-size: 12px; color: #888; padding: 15px 10px; margin-top: auto; border-top: 1px solid #E1BEE7; background-color: white; flex-shrink: 0; }
     .footer-copyright b { color: #6A1B9A; }
+    
     @media (max-width: 768px) { .main-content { flex-direction: column; overflow-y: auto; } .col-left, .col-right { flex: none; width: 100%; overflow-y: visible; } body { overflow: auto; height: auto; } }
 </style>
 </head>
@@ -42,11 +55,11 @@
 <div class="header-area">
     <h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
     <div class="nav">
-        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+   <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
     </div>
 </div>
 
-<a href="index.html" class="btn-kembali">⬅️ Kembali ke Dashboard</a>
+<a href="index.html" class="btn-kembali">⬅️ Kembali</a>
 
 <div class="main-content">
     <div class="col-left">
