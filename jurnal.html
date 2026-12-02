@@ -11,6 +11,10 @@
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); border-bottom: 2px solid #FF9800; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #FFE0B2; color: #333; border-radius: 5px; font-size: 13px; font-weight: bold; }
     .nav a.active { background: #FF9800; color: white; }
+    
+    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 8px 15px; background: #FF9800; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 13px; transition: 0.2s; }
+    .btn-kembali:hover { background: #E65100; }
+
     .main-content { flex: 1; overflow-y: auto; padding: 20px; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 1000px; margin: 0 auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
@@ -36,11 +40,12 @@
         <a href="buku-besar.html" class="nav-link">Buku Besar</a>
         <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
         <a href="laporan.html" class="nav-link">Laporan</a>
+        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
     </div>
 </div>
-<!-- TOMBOL KEMBALI KE DASHBOARD -->
+
 <a href="index.html" class="btn-kembali">⬅️ Kembali ke Dashboard</a>
-   
+
 <div class="main-content">
     <div class="card">
         <div class="filter-box">
