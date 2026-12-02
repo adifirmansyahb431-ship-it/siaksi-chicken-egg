@@ -4,75 +4,71 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jurnal Penyesuaian - SIAKSI Telor</title>
 <style>
-body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:900px;margin:auto}
-h2{text-align:center;color:#BF360C}
-.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
-.nav a.active{background:#FF9800;color:white}
-.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
-.btn{width:100%;padding:11px;background:#EF6C00;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-th,td{border:1px solid #ddd;padding:7px;text-align:left}
-th{background:#FFE0B2}
-.small{font-size:12px;color:#666; background:#FFF3E0; padding:8px; border-radius:5px; border-left:4px solid #FF9800;}
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #FFF8E1; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .header-area { background: #FFF8E1; padding: 15px 20px 0 20px; flex-shrink: 0; }
+    h2 { text-align: center; color: #BF360C; margin: 0 0 15px 0; }
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); border-bottom: 2px solid #FF9800; }
+    .nav a { text-decoration: none; padding: 8px 15px; background: #FFE0B2; color: #333; border-radius: 5px; font-size: 13px; font-weight: bold; }
+    .nav a.active { background: #FF9800; color: white; }
+    .main-content { flex: 1; overflow-y: auto; padding: 20px; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 1000px; margin: 0 auto; }
+    input, select { width: 100%; padding: 9px; margin: 5px 0 12px 0; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box; }
+    label { font-weight: bold; font-size: 13px; color: #555; }
+    .btn { width: 100%; padding: 12px; background: #EF6C00; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: #E65100; }
+    .small { font-size: 12px; color: #666; background: #FFF3E0; padding: 10px; border-radius: 5px; border-left: 4px solid #FF9800; margin-bottom: 15px; line-height: 1.4; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #FFE0B2; }
+    .text-debit { color: #2E7D32; font-weight: bold; }
+    .text-kredit { color: #C62828; font-weight: bold; }
+    .footer-copyright { text-align: center; font-size: 12px; color: #888; padding: 15px 10px; margin-top: 20px; border-top: 1px solid #e0e0e0; background-color: white; }
+    .footer-copyright b { color: #BF360C; }
+    @media (max-width: 768px) { body { overflow: auto; height: auto; } .main-content { overflow-y: visible; } }
 </style>
 </head>
 <body>
-<h2>⚙️ Jurnal Penyesuaian Manufaktur</h2>
-
-<div class="nav">
-    <a href="index.html" class="nav-link">Input</a>
-    <a href="jurnal.html" class="nav-link">Jurnal</a>
-    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
-    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
-    <a href="laporan.html" class="nav-link">Laporan</a>
-</div>
-
-<div class="card">
-    <h3>Tambah Penyesuaian</h3>
-    <div class="small">
-        <b>Contoh Penyesuaian Peternakan:</b><br>
-        1. Penyusutan Kandang: Debit Biaya Penyusutan Kandang (506), Kredit Akumulasi Penyusutan Kandang (114).<br>
-        2. Penyusutan Ayam: Debit Biaya Penyusutan Ayam (505), Kredit Akumulasi Penyusutan Ayam (112).<br>
-        3. Pakan Sisa (Jika ada): Debit Persediaan Pakan (102), Kredit BDP (104).<br>
-        4. Beban Dibayar Dimuka (Listrik): Debit Biaya Listrik (504), Kredit Utang (201).
+<div class="header-area">
+    <h2>⚙️ Jurnal Penyesuaian Manufaktur</h2>
+    <div class="nav">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="input.html" class="nav-link">Input</a>
+        <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
+        <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a>
+        <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+        <a href="penyesuaian.html" class="nav-link active">Penyesuaian</a>
+        <a href="laporan.html" class="nav-link">Laporan</a>
     </div>
-    
-    <label>Keterangan</label><input type="text" id="ketSes" placeholder="Penyusutan Kandang Bulan Ini">
-    <label>Akun DEBIT</label><select id="debitSes"></select>
-    <label>Akun KREDIT</label><select id="kreditSes"></select>
-    <label>Jumlah (Rp)</label><input type="number" id="jmlSes" placeholder="500000">
-    <button class="btn" onclick="tambahSes()">+ TAMBAH PENYESUAIAN</button>
-    
-    <h4 style="margin-top:20px">Daftar Penyesuaian:</h4>
-    <div id="tabelSes"></div>
 </div>
-
+<div class="main-content">
+    <div class="card">
+        <h3>Tambah Penyesuaian</h3>
+        <div class="small"><b>Contoh Penyesuaian:</b><br>1. Penyusutan: Dr Biaya Penyusutan, Kr Akumulasi.<br>2. Beban Dibayar Dimuka: Dr Biaya, Kr Utang.</div>
+        <label>Keterangan</label><input type="text" id="ketSes" placeholder="Penyusutan Kandang Bulan Ini">
+        <label>Akun DEBIT</label><select id="debitSes"></select>
+        <label>Akun KREDIT</label><select id="kreditSes"></select>
+        <label>Jumlah (Rp)</label><input type="number" id="jmlSes" placeholder="500000">
+        <button class="btn" onclick="tambahSes()">+ TAMBAH PENYESUAIAN</button>
+        <div id="tabelSes"></div>
+        <div class="footer-copyright">&copy; 2024 <b>SIAKSI TELOR</b> - Dibuat oleh: <b>Adi Firmansyah</b></div>
+    </div>
+</div>
 <script src="app.js"></script>
 <script>
     isiSelect('debitSes'); isiSelect('kreditSes');
-
     function tambahSes() {
-        let d = {
-            ket: document.getElementById('ketSes').value,
-            dr: document.getElementById('debitSes').value,
-            kr: document.getElementById('kreditSes').value,
-            jml: Number(document.getElementById('jmlSes').value)
-        };
+        let d = { ket: document.getElementById('ketSes').value, dr: document.getElementById('debitSes').value, kr: document.getElementById('kreditSes').value, jml: Number(document.getElementById('jmlSes').value) };
         if(!d.ket || !d.jml || d.dr == d.kr) { alert('Lengkapi data penyesuaian!'); return; }
         ses.push(d); localStorage.setItem('telor_ses', JSON.stringify(ses));
         document.getElementById('ketSes').value = ''; document.getElementById('jmlSes').value = '';
         renderSes(); alert('Penyesuaian tersimpan!');
     }
-
     function renderSes() {
-        let html = '<table><tr><th>Keterangan</th><th>Debit</th><th>Kredit</th></tr>';
-        ses.forEach(s => {
-            html += `<tr><td>${s.ket}<br>${namaAkun(s.dr)} / ${namaAkun(s.kr)}</td><td>${rp(s.jml)}</td><td>${rp(s.jml)}</td></tr>`;
-        });
-        html += '</table>';
-        document.getElementById('tabelSes').innerHTML = ses.length ? html : '<p>Belum ada penyesuaian.</p>';
+        let html = '<table><thead><tr><th>Keterangan</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>';
+        ses.forEach(s => { html += `<tr><td>${s.ket}<br>${namaAkun(s.dr)} / ${namaAkun(s.kr)}</td><td class="text-debit">${rp(s.jml)}</td><td class="text-kredit">${rp(s.jml)}</td></tr>`; });
+        html += '</tbody></table>';
+        document.getElementById('tabelSes').innerHTML = ses.length ? html : '<p style="text-align:center; color:#999; margin-top:20px;">Belum ada penyesuaian.</p>';
     }
     renderSes();
 </script>
