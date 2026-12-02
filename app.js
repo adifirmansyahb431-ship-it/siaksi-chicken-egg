@@ -1,8 +1,22 @@
-// === app.js ===
+// === app.js (Versi Firebase Cloud) ===
 // File pusat logika aplikasi SIAKSI TELOR
 // Dibuat oleh: Adi Firmansyah
 
-// 1. BAGAN AKUN (CHART OF ACCOUNTS - COA) MANUFAKTUR PETERNAKAN
+// 1. KONFIGURASI FIREBASE (Dari Firebase Console Anda)
+const firebaseConfig = {
+  apiKey: "AIzaSyAdWJU2rFk7HDVLKfWPk6A41MMMJi_MpE",
+  authDomain: "siaksi-telor.firebaseapp.com",
+  projectId: "siaksi-telor",
+  storageBucket: "siaksi-telor.firebasestorage.app",
+  messagingSenderId: "283319422382",
+  appId: "1:283319422382:web:f2b8e9e9ee7a8213fd0c3f"
+};
+
+// 2. INISIALISASI FIREBASE
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// 3. BAGAN AKUN (CHART OF ACCOUNTS - COA) MANUFAKTUR PETERNAKAN
 const COA = [
   // ASET LANCAR
   ["101","Kas"],
@@ -32,25 +46,20 @@ const COA = [
   ["507","Biaya Operasional Lainnya"]
 ];
 
-// 2. PENGAMBILAN DATA DARI LOCALSTORAGE
-// Data transaksi harian dan jurnal penyesuaian
-let trans = JSON.parse(localStorage.getItem('telor_trans') || '[]');
-let ses = JSON.parse(localStorage.getItem('telor_ses') || '[]');
+// 4. VARIABEL GLOBAL UNTUK MENAMPUNG DATA DARI FIREBASE
+let trans = [];
+let ses = [];
 
-// 3. FUNGSI BANTUAN (HELPER FUNCTIONS)
-
-// Format angka ke Rupiah
+// 5. FUNGSI BANTUAN
 function rp(n) { 
     return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); 
 }
 
-// Mendapatkan nama akun dari kode akun
 function namaAkun(kode) { 
     let f = COA.find(c => c[0] == kode); 
     return f ? f[1] : kode; 
 }
 
-// Mengisi elemen <select> dengan daftar COA
 function isiSelect(id) {
     let s = document.getElementById(id);
     if(s) {
@@ -58,7 +67,35 @@ function isiSelect(id) {
     }
 }
 
-// Menghitung total saldo (Debit - Kredit) untuk semua akun
+// 6. FUNGSI SINKRONISASI REAL-TIME DARI FIRESTORE
+// Fungsi ini akan otomatis mendengarkan perubahan dari cloud secara real-time
+function sinkronkanData() {
+    // Dengarkan koleksi "transaksi"
+    db.collection("transaksi").onSnapshot((querySnapshot) => {
+        trans = [];
+        querySnapshot.forEach((doc) => {
+            trans.push({ id: doc.id, ...doc.data() });
+        });
+        // Panggil fungsi render yang ada di halaman HTML masing-masing
+        if (typeof renderList === 'function') renderList();
+        if (typeof renderJurnal === 'function') renderJurnal();
+        if (typeof renderBesar === 'function') renderBesar();
+        if (typeof renderLaporan === 'function') renderLaporan();
+    });
+
+    // Dengarkan koleksi "penyesuaian"
+    db.collection("penyesuaian").onSnapshot((querySnapshot) => {
+        ses = [];
+        querySnapshot.forEach((doc) => {
+            ses.push({ id: doc.id, ...doc.data() });
+        });
+        if (typeof renderSes === 'function') renderSes();
+        if (typeof renderBesar === 'function') renderBesar();
+        if (typeof renderLaporan === 'function') renderLaporan();
+    });
+}
+
+// 7. FUNGSI HITUNG SALDO
 function hitungSaldo() {
     let saldo = {}; 
     COA.forEach(c => saldo[c[0]] = { debit: 0, kredit: 0 });
@@ -71,7 +108,7 @@ function hitungSaldo() {
     return saldo;
 }
 
-// Fungsi Logout Global
+// 8. FUNGSI LOGOUT GLOBAL
 function logout() {
     if(confirm('Apakah Anda yakin ingin keluar dari aplikasi?')) {
         sessionStorage.removeItem('isLoggedIn');
@@ -79,14 +116,12 @@ function logout() {
     }
 }
 
-// 4. OTOMATISASI SAAT HALAMAN DIMUAT
-// Ini akan otomatis mengisi semua dropdown (<select>) yang memiliki ID tertentu
-// di halaman mana pun, selama file app.js dipanggil.
+// 9. OTOMATISASI SAAT HALAMAN DIMUAT
 document.addEventListener("DOMContentLoaded", function() {
-    // Daftar ID dropdown yang ada di berbagai halaman
+    // Isi dropdown COA
     const dropdownIds = ['debit', 'kredit', 'debitSes', 'kreditSes', 'pilihAkun'];
+    dropdownIds.forEach(id => isiSelect(id));
     
-    dropdownIds.forEach(id => {
-        isiSelect(id);
-    });
+    // Mulai dengarkan data dari Firebase
+    sinkronkanData();
 });
