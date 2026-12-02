@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal Umum - SIAKSI Telor</title>
+<style>
+    /* === RESET & DASAR === */
+    * { box-sizing: border-box; }
+    body {
+        font-family: Arial, sans-serif;
+        background: #FFF8E1;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* === HEADER TETAP === */
+    .header-area {
+        background: #FFF8E1;
+        padding: 15px 20px 0 20px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        z-index: 10;
+    }
+    h2 { text-align: center; color: #BF360C; margin: 0 0 15px 0; }
+    
+    .nav {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        background: white;
+        padding: 10px;
+        border-radius: 8px 8px 0 0;
+        box-shadow: 0 2px 5px rgba(0,0,0,.05);
+        border-bottom: 2px solid #FF9800;
+    }
+    .nav a {
+        text-decoration: none;
+        padding: 8px 15px;
+        background: #FFE0B2;
+        color: #333;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .nav a.active { background: #FF9800; color: white; }
+
+    /* === KONTEN UTAMA === */
+    .main-content {
+        flex: 1;
+        overflow-y: auto; /* Scroll hanya di area ini */
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    /* === TABEL JURNAL === */
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        font-size: 13px; 
+        margin-top: 15px; 
+    }
+    th, td { 
+        border: 1px solid #ddd; 
+        padding: 10px; 
+        text-align: left; 
+    }
+    th { 
+        background: #FFE0B2; 
+        position: sticky; 
+        top: 0; 
+    }
+    .text-debit { color: #2E7D32; font-weight: bold; }
+    .text-kredit { color: #C62828; font-weight: bold; }
+    
+    /* === FILTER === */
+    .filter-box {
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    select { 
+        padding: 8px; 
+        border: 1px solid #ccc; 
+        border-radius: 5px; 
+        font-size: 14px;
+    }
+
+    /* Responsif HP */
+    @media (max-width: 768px) {
+        body { overflow: auto; height: auto; }
+        .main-content { overflow-y: visible; }
+        table { font-size: 11px; }
+        th, td { padding: 6px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- === HEADER TETAP === -->
+<div class="header-area">
+    <h2>📖 Jurnal Umum & Jurnal Khusus</h2>
+    <div class="nav">
+        <a href="index.html" class="nav-link">Input</a>
+        <a href="jurnal.html" class="nav-link active">Jurnal Umum</a>
+        <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a>
+        <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+        <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+        <a href="laporan.html" class="nav-link">Laporan</a>
+        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+    </div>
+</div>
+
+<!-- === KONTEN UTAMA === -->
+<div class="main-content">
+    <div class="card">
+        <div class="filter-box">
+            <label><b>Filter Jurnal:</b></label>
+            <select id="filterJurnal" onchange="renderJurnal()">
+                <option value="SEMUA">Semua Jurnal</option>
+                <option value="JU">Jurnal Umum</option>
+                <option value="JK-Pembelian">Jurnal Khusus Pembelian</option>
+                <option value="JK-Penjualan">Jurnal Khusus Penjualan</option>
+                <option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option>
+                <option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option>
+            </select>
+        </div>
+        
+        <div id="tabelJurnal">
+            <!-- Tabel akan dirender di sini -->
+        </div>
+    </div>
+</div>
+
+<!-- Panggil app.js -->
+<script src="app.js"></script>
+<script>
+    function renderJurnal() {
+        let f = document.getElementById('filterJurnal').value;
+        let data = trans.filter(t => f == 'SEMUA' || t.jenis == f);
+        
+        if (data.length === 0) {
+            document.getElementById('tabelJurnal').innerHTML = '<p style="text-align:center; color:#999; margin-top:20px;">Belum ada transaksi untuk kategori ini.</p>';
+            return;
+        }
+
+        let html = `<table>
+            <thead>
+                <tr>
+                    <th style="width: 12%;">Tanggal</th>
+                    <th style="width: 40%;">Keterangan / Akun</th>
+                    <th style="width: 16%;">Debit (Rp)</th>
+                    <th style="width: 16%;">Kredit (Rp)</th>
+                    <th style="width: 16%;">Jenis Jurnal</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        data.forEach(t => {
+            html += `<tr>
+                <td>${t.tgl}</td>
+                <td>
+                    <div style="margin-bottom:5px;">${t.ket}</div>
+                    <div class="text-debit">Dr. ${namaAkun(t.dr)}</div>
+                    <div class="text-kredit" style="padding-left:15px;">Kr. ${namaAkun(t.kr)}</div>
+                </td>
+                <td class="text-debit">${rp(t.jml)}</td>
+                <td class="text-kredit">${rp(t.jml)}</td>
+                <td style="font-size:11px; color:#666;">${t.jenis}</td>
+            </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        document.getElementById('tabelJurnal').innerHTML = html;
+    }
+
+    function logout() {
+        if(confirm('Keluar dari aplikasi?')) {
+            sessionStorage.removeItem('isLoggedIn');
+            window.location.href = 'login.html';
+        }
+    }
+
+    // Jalankan render saat halaman dibuka
+    renderJurnal();
+</script>
+</body>
+</html>
