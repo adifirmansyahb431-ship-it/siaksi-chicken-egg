@@ -9,6 +9,7 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
+    /* Navigasi Ungu */
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
@@ -60,7 +61,6 @@
         all.forEach(t => {
             if(t.dr == kode) { 
                 saldo += t.jml; 
-                // Tampilkan saldo berjalan. Jika minus, kita format nanti di bawah
                 let saldoTampil = saldo >= 0 ? rp(saldo) : `(${rp(Math.abs(saldo))})`;
                 rows += `<tr><td>${t.tgl}</td><td>${t.ket} (${t.tipe})</td><td class="text-debit">${rp(t.jml)}</td><td>-</td><td>${saldoTampil}</td></tr>`; 
             }
@@ -71,14 +71,13 @@
             }
         });
 
-        // Format saldo akhir
         let saldoAkhirTampil = "";
         let tipeSaldo = "";
         if (saldo >= 0) {
             saldoAkhirTampil = rp(saldo);
             tipeSaldo = "Debit";
         } else {
-            saldoAkhirTampil = rp(Math.abs(saldo)); // Ubah ke positif untuk tampilan
+            saldoAkhirTampil = rp(Math.abs(saldo));
             tipeSaldo = "Kredit";
         }
 
