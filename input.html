@@ -29,6 +29,7 @@
     .btn-danger { background: #C62828; }
     .btn-danger:hover { background: #B71C1C; }
     .btn-tambah { background: #AB47BC; width: auto; padding: 5px 10px; font-size: 12px; margin-bottom: 10px; }
+    .btn-edit { background: #FF9800; padding: 2px 8px; font-size: 10px; margin-left: 5px; border-radius: 3px; }
 
     .baris-jurnal { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; padding: 5px; background: #F3E5F5; border-radius: 5px; }
     .baris-jurnal select, .baris-jurnal input { margin: 0; }
@@ -59,11 +60,14 @@
 
 <div class="main-content">
     <div class="col-left">
-        <h3>Form Input Jurnal</h3>
+        <h3 id="judulForm">Form Input Jurnal</h3>
+        <input type="hidden" id="editId"> <!-- Untuk menyimpan ID saat edit -->
         <label>Tanggal</label><input type="date" id="tgl">
-        <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Ayam (Bayar Sebagian)">
-        <label>Jenis Jurnal</label>
-        <select id="jenis">
+        <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
+        
+        <!-- Dropdown Jenis Jurnal (Bisa Auto, Bisa Manual) -->
+        <label>Jenis Jurnal (Otomatis/Manual)</label>
+        <select id="jenis" onchange="manualOverride = true;">
             <option value="JU">Jurnal Umum</option>
             <option value="JK-Pembelian">Jurnal Khusus Pembelian</option>
             <option value="JK-Penjualan">Jurnal Khusus Penjualan</option>
@@ -78,10 +82,10 @@
         
         <div id="containerBaris">
             <div class="baris-jurnal">
-                <select class="akun" style="flex: 3;">
+                <select class="akun" style="flex: 3;" onchange="deteksiJenisJurnal()">
                     <option value="">-- Pilih Akun --</option>
                 </select>
-                <select class="posisi" style="flex: 1;">
+                <select class="posisi" style="flex: 1;" onchange="deteksiJenisJurnal()">
                     <option value="dr">Debit</option>
                     <option value="kr">Kredit</option>
                 </select>
@@ -95,7 +99,7 @@
             <span>Total Kredit: <span id="totalKredit" style="color:#C62828;">Rp 0</span></span>
         </div>
 
-        <button class="btn" onclick="simpanJurnal()" style="margin-top:15px;">+ SIMPAN JURNAL</button>
+        <button class="btn" id="btnSimpan" onclick="simpanJurnal()">+ SIMPAN JURNAL</button>
         <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data (Reset)</button>
         
         <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b><br>Dibuat oleh: <b>Adi Firmansyah</b></div>
@@ -113,29 +117,54 @@
 
 <script>
     document.getElementById('tgl').valueAsDate = new Date();
+    let manualOverride = false; // Flag untuk menandai jika user memilih manual
 
     function isiDropdownBaru(el) {
         el.innerHTML = '<option value="">-- Pilih Akun --</option>' + COA.map(c => `<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
     }
 
-    // Inisialisasi baris pertama
     const barisPertama = document.querySelector('.baris-jurnal');
     isiDropdownBaru(barisPertama.querySelector('.akun'));
+
+    // FUNGSI OTOMATISASI JENIS JURNAL
+    function deteksiJenisJurnal() {
+        if (manualOverride) return; // Jika user sudah pilih manual, jangan otomatis
+
+        let jenisSelect = document.getElementById('jenis');
+        let isKasDebit = false;
+        let isKasKredit = false;
+
+        document.querySelectorAll('.baris-jurnal').forEach(row => {
+            let akun = row.querySelector('.akun').value;
+            let posisi = row.querySelector('.posisi').value;
+            if (akun === '101') { // Jika akun Kas
+                if (posisi === 'dr') isKasDebit = true;
+                if (posisi === 'kr') isKasKredit = true;
+            }
+        });
+
+        if (isKasDebit) {
+            jenisSelect.value = 'JK-Penerimaan Kas';
+        } else if (isKasKredit) {
+            jenisSelect.value = 'JK-Pengeluaran Kas';
+        } else {
+            jenisSelect.value = 'JU';
+        }
+    }
 
     function tambahBaris() {
         let container = document.getElementById('containerBaris');
         let newRow = document.createElement('div');
         newRow.className = 'baris-jurnal';
         newRow.innerHTML = `
-            <select class="akun" style="flex: 3;"><option value="">-- Pilih Akun --</option></select>
-            <select class="posisi" style="flex: 1;"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
+            <select class="akun" style="flex: 3;" onchange="deteksiJenisJurnal()"><option value="">-- Pilih Akun --</option></select>
+            <select class="posisi" style="flex: 1;" onchange="deteksiJenisJurnal()"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
             <input type="number" class="nominal" placeholder="Rp" style="flex: 2;" oninput="hitungTotal()">
             <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
         `;
         container.appendChild(newRow);
         isiDropdownBaru(newRow.querySelector('.akun'));
         newRow.querySelector('.nominal').addEventListener('input', hitungTotal);
-        newRow.querySelector('.posisi').addEventListener('change', hitungTotal);
     }
 
     function hapusBaris(btn) {
@@ -143,6 +172,7 @@
         if (container.children.length > 1) {
             btn.parentElement.remove();
             hitungTotal();
+            deteksiJenisJurnal();
         } else {
             alert('Minimal harus ada 1 baris.');
         }
@@ -162,9 +192,10 @@
     }
 
     barisPertama.querySelector('.nominal').addEventListener('input', hitungTotal);
-    barisPertama.querySelector('.posisi').addEventListener('change', hitungTotal);
 
+    // FUNGSI SIMPAN / UPDATE
     function simpanJurnal() {
+        let id = document.getElementById('editId').value;
         let tgl = document.getElementById('tgl').value;
         let ket = document.getElementById('ket').value;
         let jenis = document.getElementById('jenis').value;
@@ -192,34 +223,106 @@
 
         let data = { tgl: tgl, ket: ket, jenis: jenis, rincian: rincian, totalDebit: totalDebit, totalKredit: totalKredit };
 
-        db.collection("transaksi").add(data).then(() => {
-            alert('Jurnal berhasil disimpan!');
-            document.getElementById('ket').value = '';
-            document.getElementById('containerBaris').innerHTML = `
-                <div class="baris-jurnal">
-                    <select class="akun" style="flex: 3;"><option value="">-- Pilih Akun --</option></select>
-                    <select class="posisi" style="flex: 1;"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
-                    <input type="number" class="nominal" placeholder="Rp" style="flex: 2;">
-                    <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
-                </div>
-            `;
-            isiDropdownBaru(document.querySelector('.baris-jurnal .akun'));
-            document.querySelector('.baris-jurnal .nominal').addEventListener('input', hitungTotal);
-            document.querySelector('.baris-jurnal .posisi').addEventListener('change', hitungTotal);
-            hitungTotal();
-        }).catch((error) => {
-            console.error("Error: ", error);
-            alert('Gagal menyimpan data ke Cloud.');
-        });
+        if (id) {
+            // Mode Edit / Update
+            db.collection("transaksi").doc(id).update(data).then(() => {
+                alert('Jurnal berhasil diperbarui!');
+                resetForm();
+            }).catch((error) => {
+                console.error("Error: ", error);
+                alert('Gagal memperbarui data.');
+            });
+        } else {
+            // Mode Tambah Baru
+            db.collection("transaksi").add(data).then(() => {
+                alert('Jurnal berhasil disimpan!');
+                resetForm();
+            }).catch((error) => {
+                console.error("Error: ", error);
+                alert('Gagal menyimpan data ke Cloud.');
+            });
+        }
     }
 
-    // RENDER LIST TRANSAKSI (Mendukung Multi-Baris)
+    function resetForm() {
+        document.getElementById('editId').value = '';
+        document.getElementById('ket').value = '';
+        document.getElementById('judulForm').innerText = 'Form Input Jurnal';
+        document.getElementById('btnSimpan').innerText = '+ SIMPAN JURNAL';
+        document.getElementById('btnSimpan').style.background = '#6A1B9A';
+        document.getElementById('containerBaris').innerHTML = `
+            <div class="baris-jurnal">
+                <select class="akun" style="flex: 3;" onchange="deteksiJenisJurnal()"><option value="">-- Pilih Akun --</option></select>
+                <select class="posisi" style="flex: 1;" onchange="deteksiJenisJurnal()"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
+                <input type="number" class="nominal" placeholder="Rp" style="flex: 2;">
+                <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+            </div>
+        `;
+        isiDropdownBaru(document.querySelector('.baris-jurnal .akun'));
+        document.querySelector('.baris-jurnal .nominal').addEventListener('input', hitungTotal);
+        hitungTotal();
+        manualOverride = false; // Reset flag manual
+        deteksiJenisJurnal();
+    }
+
+    // FUNGSI EDIT DATA
+    function editTransaksi(id) {
+        let t = trans.find(item => item.id === id);
+        if (!t) return;
+
+        document.getElementById('editId').value = t.id;
+        document.getElementById('tgl').value = t.tgl;
+        document.getElementById('ket').value = t.ket;
+        document.getElementById('jenis').value = t.jenis;
+        document.getElementById('judulForm').innerText = 'Edit Jurnal';
+        document.getElementById('btnSimpan').innerText = '💾 UPDATE JURNAL';
+        document.getElementById('btnSimpan').style.background = '#FF9800';
+
+        // Kosongkan baris yang ada
+        document.getElementById('containerBaris').innerHTML = '';
+
+        // Isi baris sesuai data lama
+        if (t.rincian) {
+            t.rincian.forEach(r => {
+                let newRow = document.createElement('div');
+                newRow.className = 'baris-jurnal';
+                newRow.innerHTML = `
+                    <select class="akun" style="flex: 3;" onchange="deteksiJenisJurnal()"><option value="">-- Pilih Akun --</option></select>
+                    <select class="posisi" style="flex: 1;" onchange="deteksiJenisJurnal()"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
+                    <input type="number" class="nominal" placeholder="Rp" style="flex: 2;" oninput="hitungTotal()">
+                    <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+                `;
+                document.getElementById('containerBaris').appendChild(newRow);
+                isiDropdownBaru(newRow.querySelector('.akun'));
+                newRow.querySelector('.akun').value = r.akun;
+                newRow.querySelector('.posisi').value = r.posisi;
+                newRow.querySelector('.nominal').value = r.nominal;
+            });
+        } else {
+            // Fallback data lama
+            let newRow = document.createElement('div');
+            newRow.className = 'baris-jurnal';
+            newRow.innerHTML = `
+                <select class="akun" style="flex: 3;"><option value="">-- Pilih Akun --</option></select>
+                <select class="posisi" style="flex: 1;"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
+                <input type="number" class="nominal" placeholder="Rp" style="flex: 2;">
+                <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+            `;
+            document.getElementById('containerBaris').appendChild(newRow);
+            isiDropdownBaru(newRow.querySelector('.akun'));
+            newRow.querySelector('.akun').value = t.dr;
+            newRow.querySelector('.posisi').value = 'dr';
+            newRow.querySelector('.nominal').value = t.jml;
+        }
+        
+        hitungTotal();
+        manualOverride = true; // Karena ini edit, anggap manual
+    }
+
     function renderList() {
         let lt = document.getElementById('listTransaksi');
         if (trans.length === 0) { lt.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Belum ada transaksi.</p>'; return; }
-        
         let html = `<table><thead><tr><th>Tgl</th><th>Keterangan</th><th>Rincian</th><th>Aksi</th></tr></thead><tbody>`;
-        
         let sortedTrans = [...trans].sort((a, b) => new Date(b.tgl) - new Date(a.tgl));
         
         sortedTrans.forEach((t) => {
@@ -231,16 +334,17 @@
                     rincianHtml += `<div class="${kelas}">${label}. ${namaAkun(r.akun)}: ${rp(r.nominal)}</div>`;
                 });
             } else {
-                // Fallback untuk data lama
-                rincianHtml = `<div class="text-debit">Dr. ${namaAkun(t.dr)}: ${rp(t.jml)}</div>
-                               <div class="text-kredit">Kr. ${namaAkun(t.kr)}: ${rp(t.jml)}</div>`;
+                rincianHtml = `<div class="text-debit">Dr. ${namaAkun(t.dr)}: ${rp(t.jml)}</div><div class="text-kredit">Kr. ${namaAkun(t.kr)}: ${rp(t.jml)}</div>`;
             }
 
             html += `<tr>
                 <td>${t.tgl}</td>
                 <td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td>
                 <td style="font-size:11px;">${rincianHtml}</td>
-                <td><a href="#" class="btn-hapus" onclick="hapus('${t.id}');return false">[X]</a></td>
+                <td>
+                    <a href="#" class="btn-hapus" onclick="hapus('${t.id}');return false">[X]</a>
+                    <a href="#" class="btn-edit" onclick="editTransaksi('${t.id}');return false">Edit</a>
+                </td>
             </tr>`;
         });
         html += `</tbody></table>`; 
@@ -248,9 +352,7 @@
     }
 
     function hapus(id) { 
-        if(confirm('Hapus transaksi ini?')) { 
-            db.collection("transaksi").doc(id).delete();
-        } 
+        if(confirm('Hapus transaksi ini?')) { db.collection("transaksi").doc(id).delete(); } 
     }
 
     function hapusSemua() { 
