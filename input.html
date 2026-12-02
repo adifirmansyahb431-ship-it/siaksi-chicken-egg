@@ -9,42 +9,40 @@
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
     
-    /* Navigasi Ungu (Hanya Logout) */
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
     
-    /* Tombol Kembali Diperkecil */
-    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
-    .btn-kembali:hover { background: #6A1B9A; }
+    .btn-kembali { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 11px; font-weight: bold; background-color: #6a1b9a; color: #ffffff; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; transition: all 0.2s ease; margin: 5px 20px; width: fit-content; }
+    .btn-kembali:hover { background-color: #8e24aa; transform: translateY(-1px); }
 
     .main-content { display: flex; flex: 1; overflow: hidden; padding: 0 20px 15px 20px; gap: 15px; }
-    .col-left { flex: 0 0 40%; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); display: flex; flex-direction: column; overflow-y: auto; }
+    .col-left { flex: 0 0 50%; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); display: flex; flex-direction: column; overflow-y: auto; }
     .col-right { flex: 1; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.1); display: flex; flex-direction: column; overflow-y: auto; }
     
     h3 { margin-top: 0; color: #6A1B9A; border-bottom: 2px solid #E1BEE7; padding-bottom: 8px; }
-    input, select { width: 100%; padding: 9px; margin: 5px 0 12px 0; border: 1px solid #ccc; border-radius: 7px; }
-    label { font-weight: bold; font-size: 13px; color: #555; }
+    input, select { width: 100%; padding: 8px; margin: 4px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+    label { font-weight: bold; font-size: 12px; color: #555; margin-top: 5px; display: block; }
     
-    /* Tombol Utama Ungu */
-    .btn { width: 100%; padding: 12px; background: #6A1B9A; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    .btn { width: 100%; padding: 10px; background: #6A1B9A; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s; margin-top: 10px; }
     .btn:hover { background: #4A148C; }
-    .btn-danger { background: #C62828; margin-top: 8px; }
+    .btn-danger { background: #C62828; }
     .btn-danger:hover { background: #B71C1C; }
-    
-    /* Kotak Panduan */
-    .small { font-size: 12px; color: #666; background: #F3E5F5; padding: 10px; border-radius: 5px; border-left: 4px solid #AB47BC; margin-bottom: 15px; line-height: 1.4; }
-    
+    .btn-tambah { background: #AB47BC; width: auto; padding: 5px 10px; font-size: 12px; margin-bottom: 10px; }
+
+    .baris-jurnal { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; padding: 5px; background: #F3E5F5; border-radius: 5px; }
+    .baris-jurnal select, .baris-jurnal input { margin: 0; }
+
     /* Tabel */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+    th, td { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
     th { background: #E1BEE7; position: sticky; top: 0; z-index: 1; color: #4A148C; }
     tr:hover { background: #F3E5F5; }
     .text-debit { color: #2E7D32; font-weight: bold; }
     .text-kredit { color: #C62828; font-weight: bold; }
     .btn-hapus { color: red; text-decoration: none; font-weight: bold; }
     
-    .footer-copyright { text-align: center; font-size: 12px; color: #888; padding: 15px 10px; margin-top: auto; border-top: 1px solid #E1BEE7; background-color: white; flex-shrink: 0; }
+    .footer-copyright { text-align: center; font-size: 11px; color: #888; padding: 10px; margin-top: auto; border-top: 1px solid #E1BEE7; background-color: white; flex-shrink: 0; }
     .footer-copyright b { color: #6A1B9A; }
     
     @media (max-width: 768px) { .main-content { flex-direction: column; overflow-y: auto; } .col-left, .col-right { flex: none; width: 100%; overflow-y: visible; } body { overflow: auto; height: auto; } }
@@ -54,7 +52,6 @@
 <div class="header-area">
     <h2>🥚 SIAKSI TELOR - Input Manufaktur</h2>
     <div class="nav">
-        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
         <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
@@ -63,13 +60,9 @@
 
 <div class="main-content">
     <div class="col-left">
-        <h3>Form Input</h3>
-        <div class="small"><b>Panduan:</b><br>1. Beli Pakan: Dr Persediaan, Kr Kas.<br>2. Pakai Pakan: Dr BDP, Kr Persediaan.<br>3. Panen Telur: Dr Persediaan Telur, Kr BDP.<br>4. Jual Telur: Dr Kas, Kr Penjualan.</div>
+        <h3>Form Input Jurnal</h3>
         <label>Tanggal</label><input type="date" id="tgl">
-        <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Pakan 30 Karung">
-        <label>Akun DEBIT</label><select id="debit"></select>
-        <label>Akun KREDIT</label><select id="kredit"></select>
-        <label>Jumlah (Rp)</label><input type="number" id="jml" placeholder="12000000">
+        <label>Keterangan</label><input type="text" id="ket" placeholder="Contoh: Beli Ayam (Bayar Sebagian)">
         <label>Jenis Jurnal</label>
         <select id="jenis">
             <option value="JU">Jurnal Umum</option>
@@ -78,10 +71,38 @@
             <option value="JK-Penerimaan Kas">Jurnal Khusus Penerimaan Kas</option>
             <option value="JK-Pengeluaran Kas">Jurnal Khusus Pengeluaran Kas</option>
         </select>
-        <button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <label style="margin:0;">Rincian Akun</label>
+            <button class="btn btn-tambah" onclick="tambahBaris()">+ Baris</button>
+        </div>
+        
+        <div id="containerBaris">
+            <!-- Baris pertama (Default) -->
+            <div class="baris-jurnal">
+                <select class="akun" style="flex: 3;">
+                    <option value="">-- Pilih Akun --</option>
+                </select>
+                <select class="posisi" style="flex: 1;">
+                    <option value="dr">Debit</option>
+                    <option value="kr">Kredit</option>
+                </select>
+                <input type="number" class="nominal" placeholder="Rp" style="flex: 2;">
+                <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:10px; font-weight:bold; font-size:13px;">
+            <span>Total Debit: <span id="totalDebit" style="color:#2E7D32;">Rp 0</span></span>
+            <span>Total Kredit: <span id="totalKredit" style="color:#C62828;">Rp 0</span></span>
+        </div>
+
+        <button class="btn" onclick="simpanJurnal()" style="margin-top:15px;">+ SIMPAN JURNAL</button>
         <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data (Reset)</button>
+        
         <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b><br>Dibuat oleh: <b>Adi Firmansyah</b></div>
     </div>
+
     <div class="col-right">
         <h3>Daftar Transaksi Tersimpan</h3>
         <div id="listTransaksi" style="flex: 1;"></div>
@@ -91,80 +112,132 @@
 <!-- Panggil Library Firebase -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-<!-- Panggil app.js Anda -->
 <script src="app.js"></script>
 
 <script>
     document.getElementById('tgl').valueAsDate = new Date();
 
-    // Fungsi render list transaksi
-    function renderList() {
-        let lt = document.getElementById('listTransaksi');
-        if (trans.length === 0) { lt.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Belum ada transaksi.</p>'; return; }
-        
-        let html = `<table><thead><tr><th>Tgl</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Nominal</th><th>Aksi</th></tr></thead><tbody>`;
-        
-        // Urutkan berdasarkan tanggal (terbaru di atas)
-        let sortedTrans = [...trans].sort((a, b) => new Date(b.tgl) - new Date(a.tgl));
-        
-        sortedTrans.forEach((t) => {
-            html += `<tr>
-                <td>${t.tgl}</td>
-                <td>${t.ket}<br><small style="color:#888">${t.jenis}</small></td>
-                <td class="text-debit">${namaAkun(t.dr)}</td>
-                <td class="text-kredit">${namaAkun(t.kr)}</td>
-                <td><b>${rp(t.jml)}</b></td>
-                <td><a href="#" class="btn-hapus" onclick="hapus('${t.id}');return false">[X]</a></td>
-            </tr>`;
-        });
-        html += `</tbody></table>`; 
-        lt.innerHTML = html;
+    // Isi semua dropdown akun saat halaman dimuat
+    document.querySelectorAll('.akun').forEach(sel => isiSelect(sel.id || sel.className));
+    // Fungsi untuk mengisi dropdown akun di baris baru
+    function isiDropdownBaru(el) {
+        el.innerHTML = COA.map(c => `<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
     }
 
-    // Fungsi tambah transaksi ke Firebase
-    function tambah() {
-        let d = { 
-            tgl: document.getElementById('tgl').value, 
-            ket: document.getElementById('ket').value, 
-            dr: document.getElementById('debit').value, 
-            kr: document.getElementById('kredit').value, 
-            jml: Number(document.getElementById('jml').value), 
-            jenis: document.getElementById('jenis').value 
-        };
+    // Inisialisasi baris pertama
+    const barisPertama = document.querySelector('.baris-jurnal');
+    isiDropdownBaru(barisPertama.querySelector('.akun'));
+
+    // Fungsi Tambah Baris
+    function tambahBaris() {
+        let container = document.getElementById('containerBaris');
+        let newRow = document.createElement('div');
+        newRow.className = 'baris-jurnal';
+        newRow.innerHTML = `
+            <select class="akun" style="flex: 3;">
+                <option value="">-- Pilih Akun --</option>
+            </select>
+            <select class="posisi" style="flex: 1;">
+                <option value="dr">Debit</option>
+                <option value="kr">Kredit</option>
+            </select>
+            <input type="number" class="nominal" placeholder="Rp" style="flex: 2;" oninput="hitungTotal()">
+            <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+        `;
+        container.appendChild(newRow);
+        isiDropdownBaru(newRow.querySelector('.akun'));
+        // Tambahkan event listener untuk input nominal baru
+        newRow.querySelector('.nominal').addEventListener('input', hitungTotal);
+    }
+
+    // Fungsi Hapus Baris
+    function hapusBaris(btn) {
+        let container = document.getElementById('containerBaris');
+        if (container.children.length > 1) {
+            btn.parentElement.remove();
+            hitungTotal();
+        } else {
+            alert('Minimal harus ada 1 baris.');
+        }
+    }
+
+    // Fungsi Hitung Total Debit & Kredit
+    function hitungTotal() {
+        let totalDebit = 0;
+        let totalKredit = 0;
         
-        if(!d.ket || !d.jml || d.dr == d.kr) { alert('Lengkapi data! Debit & Kredit tidak boleh sama.'); return; }
+        document.querySelectorAll('.baris-jurnal').forEach(row => {
+            let posisi = row.querySelector('.posisi').value;
+            let nominal = Number(row.querySelector('.nominal').value) || 0;
+            
+            if (posisi === 'dr') totalDebit += nominal;
+            if (posisi === 'kr') totalKredit += nominal;
+        });
+
+        document.getElementById('totalDebit').innerText = rp(totalDebit);
+        document.getElementById('totalKredit').innerText = rp(totalKredit);
+    }
+
+    // Tambahkan event listener untuk baris pertama
+    barisPertama.querySelector('.nominal').addEventListener('input', hitungTotal);
+    barisPertama.querySelector('.posisi').addEventListener('change', hitungTotal);
+
+    // Fungsi Simpan Jurnal ke Firebase
+    function simpanJurnal() {
+        let tgl = document.getElementById('tgl').value;
+        let ket = document.getElementById('ket').value;
+        let jenis = document.getElementById('jenis').value;
         
+        if(!ket || !tgl) { alert('Lengkapi Tanggal dan Keterangan!'); return; }
+
+        let rincian = [];
+        let totalDebit = 0;
+        let totalKredit = 0;
+
+        document.querySelectorAll('.baris-jurnal').forEach(row => {
+            let akun = row.querySelector('.akun').value;
+            let posisi = row.querySelector('.posisi').value;
+            let nominal = Number(row.querySelector('.nominal').value) || 0;
+
+            if(akun && nominal > 0) {
+                rincian.push({ akun: akun, posisi: posisi, nominal: nominal });
+                if(posisi === 'dr') totalDebit += nominal;
+                if(posisi === 'kr') totalKredit += nominal;
+            }
+        });
+
+        if (rincian.length === 0) { alert('Isi minimal satu baris akun dan nominal!'); return; }
+        if (totalDebit !== totalKredit) { alert('Jurnal Tidak Balance! Total Debit dan Kredit harus sama.'); return; }
+
         // Simpan ke Firebase
-        db.collection("transaksi").add(d).then(() => {
-            document.getElementById('ket').value = ''; 
-            document.getElementById('jml').value = ''; 
-            document.getElementById('ket').focus();
+        let data = {
+            tgl: tgl,
+            ket: ket,
+            jenis: jenis,
+            rincian: rincian,
+            totalDebit: totalDebit,
+            totalKredit: totalKredit
+        };
+
+        db.collection("transaksi").add(data).then(() => {
+            alert('Jurnal berhasil disimpan!');
+            document.getElementById('ket').value = '';
+            document.getElementById('containerBaris').innerHTML = `
+                <div class="baris-jurnal">
+                    <select class="akun" style="flex: 3;"><option value="">-- Pilih Akun --</option></select>
+                    <select class="posisi" style="flex: 1;"><option value="dr">Debit</option><option value="kr">Kredit</option></select>
+                    <input type="number" class="nominal" placeholder="Rp" style="flex: 2;">
+                    <button onclick="hapusBaris(this)" style="background:none;border:none;color:red;cursor:pointer;font-weight:bold;">X</button>
+                </div>
+            `;
+            isiDropdownBaru(document.querySelector('.baris-jurnal .akun'));
+            document.querySelector('.baris-jurnal .nominal').addEventListener('input', hitungTotal);
+            document.querySelector('.baris-jurnal .posisi').addEventListener('change', hitungTotal);
+            hitungTotal();
         }).catch((error) => {
             console.error("Error: ", error);
             alert('Gagal menyimpan data ke Cloud.');
         });
-    }
-
-    // Fungsi hapus transaksi dari Firebase
-    function hapus(id) { 
-        if(confirm('Hapus transaksi ini?')) { 
-            db.collection("transaksi").doc(id).delete().then(() => {
-                // Data akan otomatis ter-refresh oleh sinkronkanData()
-            }).catch((error) => {
-                console.error("Error: ", error);
-            });
-        } 
-    }
-
-    // Fungsi hapus semua data
-    function hapusSemua() { 
-        if(confirm('PERINGATAN: Hapus semua data transaksi?')) { 
-            db.collection("transaksi").get().then((querySnapshot) => {
-                querySnapshot.forEach((doc) => {
-                    doc.ref.delete();
-                });
-            });
-        } 
     }
 </script>
 </body>
