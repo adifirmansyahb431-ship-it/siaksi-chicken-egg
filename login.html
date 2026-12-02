@@ -5,24 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login - SIAKSI Telor</title>
 <style>
+    * { box-sizing: border-box; }
     body {
         font-family: Arial, sans-serif;
-        background: #FFF8E1;
+        background: #F3E5F5; /* Latar belakang ungu sangat muda */
         display: flex;
         justify-content: center;
         align-items: center;
         height: 100vh;
         margin: 0;
+        flex-direction: column; /* Agar footer bisa di bawah */
     }
     .login-card {
         background: white;
         padding: 30px;
         border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        width: 300px;
+        box-shadow: 0 4px 15px rgba(106, 27, 154, 0.15); /* Shadow ungu */
+        width: 320px;
         text-align: center;
+        border-top: 5px solid #6A1B9A; /* Aksen ungu tua di atas */
     }
-    h2 { color: #BF360C; margin-top: 0; }
+    h2 { color: #6A1B9A; margin-top: 0; } /* Judul ungu */
+    p { color: #666; font-size: 13px; }
     input {
         width: 100%;
         padding: 10px;
@@ -34,32 +38,48 @@
     button {
         width: 100%;
         padding: 10px;
-        background: #EF6C00;
+        background: #6A1B9A; /* Tombol ungu */
         color: white;
         border: none;
         border-radius: 7px;
         font-weight: bold;
         cursor: pointer;
         margin-top: 10px;
+        transition: 0.2s;
     }
-    button:hover { background: #E65100; }
+    button:hover { background: #4A148C; } /* Ungu lebih gelap saat hover */
     #pesanError {
-        color: red;
+        color: #C62828; /* Merah untuk error */
         font-size: 13px;
         margin-top: 10px;
         display: none;
     }
+    
+    /* Footer Hak Cipta */
+    .footer-login {
+        position: absolute;
+        bottom: 15px;
+        text-align: center;
+        font-size: 12px;
+        color: #888;
+    }
+    .footer-login b { color: #6A1B9A; }
 </style>
 </head>
 <body>
 
 <div class="login-card">
     <h2>🔒 Login SIAKSI</h2>
-    <p style="font-size: 13px; color: #666;">Masukkan password untuk mengakses sistem</p>
+    <p>Masukkan password untuk mengakses sistem</p>
     
     <input type="password" id="password" placeholder="Password" onkeypress="if(event.key === 'Enter') login()">
     <button onclick="login()">MASUK</button>
     <div id="pesanError">Password salah! Silakan coba lagi.</div>
+</div>
+
+<!-- Footer Hak Cipta -->
+<div class="footer-login">
+    &copy; 2026 <b>SIAKSI TELOR</b> - Dibuat oleh: <b>Adi Firmansyah</b>
 </div>
 
 <script>
@@ -76,6 +96,7 @@
             // Tampilkan pesan error
             document.getElementById('pesanError').style.display = 'block';
             document.getElementById('password').value = ''; // Kosongkan input
+            document.getElementById('password').focus(); // Fokus kembali ke input
         }
     }
 
