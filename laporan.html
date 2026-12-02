@@ -8,10 +8,11 @@
     body { font-family: Arial, sans-serif; background: #F3E5F5; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .header-area { background: #F3E5F5; padding: 15px 20px 0 20px; flex-shrink: 0; }
     h2 { text-align: center; color: #6A1B9A; margin: 0 0 15px 0; }
-    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; }
+    
+    /* Navigasi Ungu (Hanya Logout) */
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(106, 27, 154, 0.1); border-bottom: 3px solid #AB47BC; justify-content: flex-end; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #E1BEE7; color: #4A148C; border-radius: 5px; font-size: 13px; font-weight: bold; transition: 0.2s; }
     .nav a:hover { background: #CE93D8; }
-    .nav a.active { background: #6A1B9A; color: white; }
     
     .btn-kembali { display: inline-block; margin: 10px 20px; padding: 6px 12px; background: #AB47BC; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; transition: 0.2s; }
     .btn-kembali:hover { background: #6A1B9A; }
@@ -33,14 +34,8 @@
 <div class="header-area">
     <h2>📊 Laporan Keuangan Manufaktur</h2>
     <div class="nav">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="input.html" class="nav-link">Input</a>
-        <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
-        <a href="jurnal-khusus.html" class="nav-link">Jurnal Khusus</a>
-        <a href="buku-besar.html" class="nav-link">Buku Besar</a>
-        <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
-        <a href="laporan.html" class="nav-link active">Laporan</a>
-        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+        <!-- Menu Navigasi Dihilangkan, Hanya Logout -->
+        <a href="#" onclick="logout()" style="background:#C62828; color:white;">Logout</a>
     </div>
 </div>
 
@@ -58,7 +53,13 @@
     
     <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b> - Sistem Akuntansi Manufaktur Peternakan.<br>Dibuat oleh: <b>Adi Firmansyah</b></div>
 </div>
+
+<!-- Panggil Library Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- Panggil app.js -->
 <script src="app.js"></script>
+
 <script>
     function renderLaporan() {
         let s = hitungSaldo();
@@ -99,7 +100,8 @@
         let utang = Math.max(0, -(s['201'].debit - s['201'].kredit)); let totalKewajibanModal = utang + modalAkhir;
         document.getElementById('neraca').innerHTML = `<table><tr><th>ASET</th><th>Jumlah</th><th>KEWAJIBAN & MODAL</th><th>Jumlah</th></tr><tr><td>Aset Lancar</td><td>${rp(asetLancar)}</td><td>Utang Usaha</td><td>${rp(utang)}</td></tr><tr><td>Aset Tetap (Net)</td><td>${rp(totalAsetTetap)}</td><td>Modal Akhir</td><td>${rp(modalAkhir)}</td></tr><tr><th>Total Aset</th><th>${rp(totalAset)}</th><th>Total Kewajiban & Modal</th><th>${rp(totalKewajibanModal)}</th></tr></table>`;
     }
-    renderLaporan();
+
+    // renderLaporan() akan dipanggil secara otomatis oleh app.js setelah data Firebase termuat.
 </script>
 </body>
 </html>
