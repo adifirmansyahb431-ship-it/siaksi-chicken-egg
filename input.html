@@ -11,7 +11,11 @@
     .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); border-bottom: 2px solid #FF9800; }
     .nav a { text-decoration: none; padding: 8px 15px; background: #FFE0B2; color: #333; border-radius: 5px; font-size: 13px; font-weight: bold; }
     .nav a.active { background: #FF9800; color: white; }
-    .main-content { display: flex; flex: 1; overflow: hidden; padding: 15px 20px; gap: 15px; }
+    
+    .btn-kembali { display: inline-block; margin: 10px 20px; padding: 8px 15px; background: #FF9800; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 13px; transition: 0.2s; }
+    .btn-kembali:hover { background: #E65100; }
+
+    .main-content { display: flex; flex: 1; overflow: hidden; padding: 0 20px 15px 20px; gap: 15px; }
     .col-left { flex: 0 0 40%; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow-y: auto; }
     .col-right { flex: 1; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow-y: auto; }
     h3 { margin-top: 0; color: #BF360C; border-bottom: 2px solid #FFE0B2; padding-bottom: 8px; }
@@ -45,8 +49,12 @@
         <a href="buku-besar.html" class="nav-link">Buku Besar</a>
         <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
         <a href="laporan.html" class="nav-link">Laporan</a>
+        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
     </div>
 </div>
+
+<a href="index.html" class="btn-kembali">⬅️ Kembali ke Dashboard</a>
+
 <div class="main-content">
     <div class="col-left">
         <h3>Form Input</h3>
@@ -66,7 +74,7 @@
         </select>
         <button class="btn" onclick="tambah()">+ SIMPAN TRANSAKSI</button>
         <button class="btn btn-danger" onclick="hapusSemua()">Hapus Semua Data (Reset)</button>
-        <div class="footer-copyright">&copy; 2024 <b>SIAKSI TELOR</b><br>Dibuat oleh: <b>Adi Firmansyah</b></div>
+        <div class="footer-copyright">&copy; 2026 <b>SIAKSI TELOR</b><br>Dibuat oleh: <b>Adi Firmansyah</b></div>
     </div>
     <div class="col-right">
         <h3>Daftar Transaksi Tersimpan</h3>
@@ -75,7 +83,6 @@
 </div>
 <script src="app.js"></script>
 <script>
-    isiSelect('debit'); isiSelect('kredit');
     document.getElementById('tgl').valueAsDate = new Date();
     function renderList() {
         let lt = document.getElementById('listTransaksi');
