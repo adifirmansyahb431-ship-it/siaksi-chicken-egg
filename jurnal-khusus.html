@@ -4,93 +4,78 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jurnal Khusus - SIAKSI Telor</title>
 <style>
-body{font-family:Arial;background:#FFF8E1;padding:10px;max-width:1000px;margin:auto}
-h2{text-align:center;color:#BF360C}
-.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;background:white;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.nav a{text-decoration:none;padding:8px 12px;background:#FFE0B2;color:#333;border-radius:5px;font-size:13px;font-weight:bold}
-.nav a.active{background:#FF9800;color:white}
-.card{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1); margin-bottom:15px;}
-h3{border-bottom:2px solid #FF9800; padding-bottom:5px; margin-top:0;}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-th,td{border:1px solid #ddd;padding:7px;text-align:left}
-th{background:#FFE0B2}
-.total-row{background:#FFF3E0; font-weight:bold;}
-.small{font-size:12px;color:#666; background:#FFF3E0; padding:8px; border-radius:5px; border-left:4px solid #FF9800; margin-bottom:10px;}
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #FFF8E1; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .header-area { background: #FFF8E1; padding: 15px 20px 0 20px; flex-shrink: 0; }
+    h2 { text-align: center; color: #BF360C; margin: 0 0 15px 0; }
+    .nav { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px 8px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); border-bottom: 2px solid #FF9800; }
+    .nav a { text-decoration: none; padding: 8px 15px; background: #FFE0B2; color: #333; border-radius: 5px; font-size: 13px; font-weight: bold; }
+    .nav a.active { background: #FF9800; color: white; }
+    .main-content { flex: 1; overflow-y: auto; padding: 20px; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 1000px; margin: 0 auto; }
+    .sub-menu { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+    .sub-menu button { padding: 10px 15px; border: none; background: #f5f5f5; color: #333; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s; }
+    .sub-menu button:hover { background: #e0e0e0; }
+    .sub-menu button.active { background: #FF9800; color: white; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #FFE0B2; }
+    .text-debit { color: #2E7D32; font-weight: bold; }
+    .text-kredit { color: #C62828; font-weight: bold; }
+    .total-row { background: #FFF3E0; font-weight: bold; }
+    .footer-copyright { text-align: center; font-size: 12px; color: #888; padding: 15px 10px; margin-top: 20px; border-top: 1px solid #e0e0e0; background-color: white; }
+    .footer-copyright b { color: #BF360C; }
+    @media (max-width: 768px) { body { overflow: auto; height: auto; } .main-content { overflow-y: visible; } table { font-size: 11px; } th, td { padding: 6px; } }
 </style>
 </head>
 <body>
-<h2>📒 Jurnal Khusus Manufaktur</h2>
-
-<div class="nav">
-    <a href="index.html" class="nav-link">Input</a>
-    <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
-    <a href="jurnal-khusus.html" class="nav-link active">Jurnal Khusus</a>
-    <a href="buku-besar.html" class="nav-link">Buku Besar</a>
-    <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
-    <a href="laporan.html" class="nav-link">Laporan</a>
+<div class="header-area">
+    <h2>📒 Jurnal Khusus Manufaktur</h2>
+    <div class="nav">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="input.html" class="nav-link">Input</a>
+        <a href="jurnal.html" class="nav-link">Jurnal Umum</a>
+        <a href="jurnal-khusus.html" class="nav-link active">Jurnal Khusus</a>
+        <a href="buku-besar.html" class="nav-link">Buku Besar</a>
+        <a href="penyesuaian.html" class="nav-link">Penyesuaian</a>
+        <a href="laporan.html" class="nav-link">Laporan</a>
+    </div>
 </div>
-
-<div class="small">
-    <b>Panduan:</b> Jurnal khusus digunakan untuk mencatat transaksi yang sering terjadi dan sejenis. Pastikan saat input transaksi di halaman "Input", Anda memilih "Jenis Jurnal" yang sesuai (misal: JK-Pembelian untuk beli pakan secara kredit).
+<div class="main-content">
+    <div class="card">
+        <div class="sub-menu" id="subMenu">
+            <button class="active" onclick="pilihJurnal('JK-Pembelian', this)">Pembelian (Kredit)</button>
+            <button onclick="pilihJurnal('JK-Penjualan', this)">Penjualan (Kredit)</button>
+            <button onclick="pilihJurnal('JK-Penerimaan Kas', this)">Penerimaan Kas</button>
+            <button onclick="pilihJurnal('JK-Pengeluaran Kas', this)">Pengeluaran Kas</button>
+        </div>
+        <div id="tabelContainer"></div>
+        <div class="footer-copyright">&copy; 2024 <b>SIAKSI TELOR</b> - Dibuat oleh: <b>Adi Firmansyah</b></div>
+    </div>
 </div>
-
-<!-- JURNAL PEMBELIAN -->
-<div class="card">
-    <h3>1. Jurnal Khusus Pembelian (Pembelian Kredit)</h3>
-    <div id="tabelPembelian"></div>
-</div>
-
-<!-- JURNAL PENJUALAN -->
-<div class="card">
-    <h3>2. Jurnal Khusus Penjualan (Penjualan Kredit)</h3>
-    <div id="tabelPenjualan"></div>
-</div>
-
-<!-- JURNAL PENERIMAAN KAS -->
-<div class="card">
-    <h3>3. Jurnal Khusus Penerimaan Kas</h3>
-    <div id="tabelPenerimaan"></div>
-</div>
-
-<!-- JURNAL PENGELUARAN KAS -->
-<div class="card">
-    <h3>4. Jurnal Khusus Pengeluaran Kas</h3>
-    <div id="tabelPengeluaran"></div>
-</div>
-
 <script src="app.js"></script>
 <script>
-    // Fungsi untuk merender jurnal khusus berdasarkan jenis
-    function renderJurnalKhusus(jenis, targetId, kolomDebit, kolomKredit) {
+    function renderJurnalKhusus(jenis) {
         let data = trans.filter(t => t.jenis === jenis);
-        let html = `<table><tr><th>Tanggal</th><th>Keterangan</th><th>${kolomDebit}</th><th>${kolomKredit}</th><th>Jumlah (Rp)</th></tr>`;
+        let container = document.getElementById('tabelContainer');
+        if (data.length === 0) { container.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px;">Belum ada transaksi untuk kategori <b>${jenis}</b>.</p>`; return; }
+        let kolomDebit = "Akun Debit"; let kolomKredit = "Akun Kredit";
+        if(jenis === 'JK-Pembelian') { kolomDebit = "Persediaan (Dr)"; kolomKredit = "Utang (Kr)"; }
+        if(jenis === 'JK-Penjualan') { kolomDebit = "Piutang (Dr)"; kolomKredit = "Penjualan (Kr)"; }
+        if(jenis === 'JK-Penerimaan Kas') { kolomDebit = "Kas (Dr)"; kolomKredit = "Sumber Kas (Kr)"; }
+        if(jenis === 'JK-Pengeluaran Kas') { kolomDebit = "Pengeluaran (Dr)"; kolomKredit = "Kas (Kr)"; }
+        let html = `<table><thead><tr><th style="width: 15%;">Tanggal</th><th style="width: 35%;">Keterangan</th><th style="width: 20%;">${kolomDebit}</th><th style="width: 20%;">${kolomKredit}</th><th style="width: 10%;">Jumlah (Rp)</th></tr></thead><tbody>`;
         let total = 0;
-        
-        data.forEach(t => {
-            html += `<tr>
-                <td>${t.tgl}</td>
-                <td>${t.ket}</td>
-                <td>${namaAkun(t.dr)}</td>
-                <td>${namaAkun(t.kr)}</td>
-                <td>${rp(t.jml)}</td>
-            </tr>`;
-            total += t.jml;
-        });
-
-        html += `<tr class="total-row"><td colspan="4">Total ${jenis}</td><td>${rp(total)}</td></tr></table>`;
-        
-        if(data.length === 0) {
-            html = `<p>Belum ada transaksi ${jenis}.</p>`;
-        }
-        
-        document.getElementById(targetId).innerHTML = html;
+        data.forEach(t => { html += `<tr><td>${t.tgl}</td><td>${t.ket}</td><td class="text-debit">${namaAkun(t.dr)}</td><td class="text-kredit">${namaAkun(t.kr)}</td><td>${rp(t.jml)}</td></tr>`; total += t.jml; });
+        html += `<tr class="total-row"><td colspan="4" style="text-align:right;">TOTAL ${jenis.toUpperCase()}</td><td>${rp(total)}</td></tr></tbody></table>`;
+        container.innerHTML = html;
     }
-
-    // Render keempat jurnal saat halaman dibuka
-    renderJurnalKhusus('JK-Pembelian', 'tabelPembelian', 'Akun Debit (Persediaan/Aset)', 'Akun Kredit (Utang)');
-    renderJurnalKhusus('JK-Penjualan', 'tabelPenjualan', 'Akun Debit (Piutang)', 'Akun Kredit (Penjualan)');
-    renderJurnalKhusus('JK-Penerimaan Kas', 'tabelPenerimaan', 'Akun Debit (Kas)', 'Akun Kredit (Sumber Kas)');
-    renderJurnalKhusus('JK-Pengeluaran Kas', 'tabelPengeluaran', 'Akun Debit (Pengeluaran)', 'Akun Kredit (Kas)');
+    function pilihJurnal(jenis, btnElement) {
+        document.querySelectorAll('.sub-menu button').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        renderJurnalKhusus(jenis);
+    }
+    renderJurnalKhusus('JK-Pembelian');
 </script>
 </body>
 </html>
