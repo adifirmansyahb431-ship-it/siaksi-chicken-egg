@@ -55,6 +55,15 @@
 <script src="app.js"></script>
 
 <script>
+    // Fungsi untuk mengisi dropdown akun
+    function inisialisasiDropdown() {
+        let select = document.getElementById('pilihAkun');
+        if(select) {
+            select.innerHTML = COA.map(c => `<option value="${c[0]}">${c[0]} - ${c[1]}</option>`).join('');
+            renderBesar(); // Panggil render setelah dropdown terisi
+        }
+    }
+
     function renderBesar() {
         let kode = document.getElementById('pilihAkun').value;
         if(!kode) return;
@@ -62,10 +71,9 @@
         let saldo = 0; 
         let rows = '';
         
-        // Gabungkan transaksi dan penyesuaian
-        // Untuk transaksi multi-baris, kita perlu "memecah" rincian menjadi baris tersendiri
         let allData = [];
         
+        // Olah data transaksi multi-baris
         trans.forEach(t => {
             if (t.rincian) {
                 t.rincian.forEach(r => {
@@ -79,15 +87,16 @@
                     });
                 });
             } else {
-                // Fallback data lama
-                if(t.dr == kode) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.dr, posisi: 'dr', nominal: t.jml });
-                if(t.kr == kode) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.kr, posisi: 'kr', nominal: t.jml });
+                // Fallback data lama (jika ada)
+                if(t.dr) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.dr, posisi: 'dr', nominal: t.jml });
+                if(t.kr) allData.push({ tgl: t.tgl, ket: t.ket, tipe: 'Transaksi', akun: t.kr, posisi: 'kr', nominal: t.jml });
             }
         });
 
+        // Olah data penyesuaian
         ses.forEach(t => {
-            if(t.dr == kode) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.dr, posisi: 'dr', nominal: t.jml });
-            if(t.kr == kode) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.kr, posisi: 'kr', nominal: t.jml });
+            if(t.dr) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.dr, posisi: 'dr', nominal: t.jml });
+            if(t.kr) allData.push({ tgl: 'Akhir Bulan', ket: t.ket, tipe: 'Penyesuaian', akun: t.kr, posisi: 'kr', nominal: t.jml });
         });
 
         // Urutkan berdasarkan tanggal
@@ -134,7 +143,15 @@
             </p>`;
     }
 
-    // renderBesar() akan otomatis dipanggil oleh app.js setelah data dari Firebase selesai dimuat.
+    // Jalankan inisialisasi setelah data dari Firebase selesai dimuat
+    // Kita gunakan event listener DOMContentLoaded yang dipanggil setelah app.js
+    document.addEventListener("DOMContentLoaded", function() {
+        // Tunggu sebentar agar sinkronisasi data dari Firebase selesai
+        setTimeout(inisialisasiDropdown, 1000);
+    });
+
+    // Jika ada perubahan data (misal input baru), panggil renderBesar
+    // Ini akan ditangani oleh sinkronkanData() di app.js yang memanggil renderBesar()
 </script>
 </body>
 </html>
