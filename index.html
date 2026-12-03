@@ -3,9 +3,14 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard - SIAKSI Telor</title>
+<script>
+    if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+        window.location.replace('login.html');
+    }
+</script>
 <style>
     /* === PALET WARNA UNGU === */
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { 
         font-family: Arial, sans-serif; 
         background: #F3E5F5; 
@@ -138,7 +143,7 @@
 <div class="header-area">
     <h2>🥚 SIAKSI TELOR - Dashboard</h2>
     <div class="nav">
-        <a href="#" onclick="logout()" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
+        <a href="#" onclick="logout(); return false;" style="background:#C62828; color:white; margin-left:auto;">Logout</a>
     </div>
 </div>
 <div class="main-content">
@@ -186,9 +191,9 @@
 
 <script>
     function logout() {
-        if(confirm('Keluar dari aplikasi?')) {
+        if (confirm('Keluar dari aplikasi?')) {
             sessionStorage.removeItem('isLoggedIn');
-            window.location.href = 'login.html';
+            window.location.replace('login.html');
         }
     }
 </script>
