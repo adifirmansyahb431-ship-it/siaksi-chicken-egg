@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login - SIAKSI Telor</title>
 <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
         font-family: Arial, sans-serif;
         background: #F3E5F5; /* Latar belakang ungu sangat muda */
@@ -33,7 +33,6 @@
         margin: 10px 0;
         border: 1px solid #ccc;
         border-radius: 7px;
-        box-sizing: border-box;
     }
     button {
         width: 100%;
@@ -88,21 +87,17 @@
         const PASSWORD_BENAR = "admin123"; // GANTI PASSWORD DI SINI JIKA PERLU
 
         if (pass === PASSWORD_BENAR) {
-            // Simpan status login di sessionStorage (hilang jika tab/browser ditutup)
             sessionStorage.setItem('isLoggedIn', 'true');
-            // Arahkan ke halaman utama
-            window.location.href = 'index.html';
+            window.location.replace('index.html');
         } else {
-            // Tampilkan pesan error
             document.getElementById('pesanError').style.display = 'block';
-            document.getElementById('password').value = ''; // Kosongkan input
-            document.getElementById('password').focus(); // Fokus kembali ke input
+            document.getElementById('password').value = '';
+            document.getElementById('password').focus();
         }
     }
 
-    // Jika pengguna sudah login, langsung lempar ke index.html
-    if(sessionStorage.getItem('isLoggedIn') === 'true') {
-        window.location.href = 'index.html';
+    if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        window.location.replace('index.html');
     }
 </script>
 
